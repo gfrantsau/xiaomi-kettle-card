@@ -100,8 +100,8 @@ The following legacy entity options are intentionally ignored:
 
 Target temperature is limited to `40-99°C`.
 
-- `40-90°C` starts `button.*_heat`.
-- `91-99°C` starts `button.*_boil`.
+- `40-98°C` starts `button.*_heat`.
+- `99°C` starts `button.*_boil`.
 
 Keep Warm temperature is limited to `40-90°C` and cannot exceed the current Target temperature.
 
