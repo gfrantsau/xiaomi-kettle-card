@@ -4,7 +4,7 @@ A dependency-free Lovelace card for the [Xiaomi Smart Kettle 2 Pro](https://gith
 
 ![HACS](https://img.shields.io/badge/HACS-Dashboard-41BDF5.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.7-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.8-blue.svg)
 
 ![Xiaomi Smart Kettle 2 Pro Card](docs/screenshot.png)
 
@@ -120,7 +120,7 @@ The temperature displayed next to `Keep` is read from `water_heater.kitchen_xiao
 
 ## Settings entities
 
-Version `1.0.7` no longer exposes the following non-Home-Assistant settings in the card, so these entities are no longer auto-detected by the card:
+The following non-Home-Assistant settings are not exposed by the card and are not auto-detected:
 
 - `switch.*_boiling_reminder`
 - `switch.*_do_not_disturb`
@@ -139,11 +139,11 @@ Please test state transitions in Home Assistant when changing kettle behavior, s
 
 ## Release process
 
-Releases use semantic version tags such as `v1.0.7`.
+Releases use semantic version tags such as `v1.0.8`.
 
 HACS uses the latest GitHub release when releases are present, so publish a full GitHub Release after pushing the tag.
 
-Release notes for `1.0.7` are in [`RELEASE_NOTES_v1.0.7.md`](RELEASE_NOTES_v1.0.7.md).
+Release notes for `1.0.8` are in [`RELEASE_NOTES_v1.0.8.md`](RELEASE_NOTES_v1.0.8.md).
 
 ## License
 

@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.7
+ * xiaomi-kettle-card v1.0.8
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -47,10 +47,6 @@ const SETTINGS = [
   { key: "keepWarm", type: "toggle", label: "Keep warm", entityKey: "keepWarmControl" },
   { key: "keepWarmTemp", type: "wheel", label: "Keep warm temperature", min: 40, max: 90, step: 1, unit: "temp" },
   { key: "keepWarmTime", type: "wheel", label: "Keep warm time", min: 1, max: 24, step: 0.5, scale: "time" },
-  { key: "boilingNotification", type: "toggle", label: "Boiling notification", entityKey: "boilingNotification" },
-  { key: "doNotDisturb", type: "toggle", label: "Do not disturb", entityKey: "doNotDisturb" },
-  { key: "keepWarmNotification", type: "toggle", label: "Keep warm notification", entityKey: "keepWarmNotification" },
-  { key: "rememberTemperatureAfterLifting", type: "toggle", label: "Remember temperature after lifting", entityKey: "rememberTemperatureAfterLifting" },
 ];
 
 const SETTINGS_BY_KEY = Object.fromEntries(SETTINGS.map((setting) => [setting.key, setting]));
@@ -64,10 +60,6 @@ const ENTITY_RELATIONS = {
   heat: ["button", "_heat", /_heat$/i],
   stop: ["button", "_stop", /_stop$/i],
   keepWarmTime: ["number", "_keep_warm_time", /keep_warm_time/i],
-  boilingNotification: ["switch", "_boiling_reminder", /boiling_reminder/i],
-  doNotDisturb: ["switch", "_do_not_disturb", /do_not_disturb/i],
-  keepWarmNotification: ["switch", "_keep_warm_reminder", /keep_warm_reminder/i],
-  rememberTemperatureAfterLifting: ["switch", "_remember_temperature_after_lifting", /remember_temperature_after_lifting/i],
 };
 
 const STATUS_KIND = Object.freeze({
@@ -248,10 +240,6 @@ class XiaomiKettleCard extends HTMLElement {
       keepWarmTemp,
       keepWarmControl: keepWarmTemp,
       keepWarmTime: resolveRelation("keepWarmTime"),
-      boilingNotification: resolveRelation("boilingNotification"),
-      doNotDisturb: resolveRelation("doNotDisturb"),
-      keepWarmNotification: resolveRelation("keepWarmNotification"),
-      rememberTemperatureAfterLifting: resolveRelation("rememberTemperatureAfterLifting"),
     };
   }
 
@@ -1234,7 +1222,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.7";
+const CARD_VERSION = "1.0.8";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);

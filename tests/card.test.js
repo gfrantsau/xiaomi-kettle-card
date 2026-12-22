@@ -192,11 +192,35 @@ test("entity discovery resolves the kettle and its related entities", () => {
     keepWarmTemp: ids.keepWarmTemp,
     keepWarmControl: ids.keepWarmTemp,
     keepWarmTime: ids.keepWarmTime,
-    boilingNotification: null,
-    doNotDisturb: null,
-    keepWarmNotification: null,
-    rememberTemperatureAfterLifting: null,
   });
+});
+
+
+test("legacy non-Home-Assistant settings are fully removed", () => {
+  const legacyKeys = [
+    "boilingNotification",
+    "doNotDisturb",
+    "keepWarmNotification",
+    "rememberTemperatureAfterLifting",
+  ];
+  const legacyEntitySuffixes = [
+    "_boiling_reminder",
+    "_do_not_disturb",
+    "_keep_warm_reminder",
+    "_remember_temperature_after_lifting",
+  ];
+
+  for (const key of legacyKeys) {
+    assert.equal(source.includes(key), false, `legacy setting key remains: ${key}`);
+  }
+  for (const suffix of legacyEntitySuffixes) {
+    assert.equal(source.includes(suffix), false, `legacy entity relation remains: ${suffix}`);
+  }
+
+  const { card } = createCard();
+  for (const key of legacyKeys) {
+    assert.equal(Object.prototype.hasOwnProperty.call(card._entities, key), false, `legacy entity key is exposed: ${key}`);
+  }
 });
 
 test("action mode uses Heat for 40-98°C and Boil only at 99°C", () => {
