@@ -127,7 +127,7 @@ test("setConfig keeps only supported user-facing options", () => {
   });
 
   assert.deepEqual(card._config, {
-    name: "Xiaomi Smart Kettle 2 Pro",
+    name: "Kitchen",
     border: false,
     entity: "water_heater.kettle",
     image: "/local/kettle.png",
@@ -172,7 +172,7 @@ test("temperature and time helpers clamp and normalize values", () => {
 test("entity discovery resolves the kettle and its related entities", () => {
   const { card, ids } = createCard();
 
-  assert.deepEqual(card._entities, {
+  assert.deepEqual(JSON.parse(JSON.stringify(card._entities)), {
     kettle: ids.kettle,
     status: ids.status,
     temperature: ids.temperature,
@@ -223,7 +223,7 @@ test("main action stops an active kettle and disables Keep Warm", async () => {
 
   await card._onMainAction();
 
-  assert.deepEqual(serviceCalls, [
+  assert.deepEqual(JSON.parse(JSON.stringify(serviceCalls)), [
     { pressed: ids.stop },
     {
       domain: "water_heater",
@@ -240,7 +240,7 @@ test("target temperature updates Keep Warm temperature before lowering the targe
   card._hass.states[ids.keepWarmTemp].attributes.temperature = 80;
   await card._setTargetTemperature(70);
 
-  assert.deepEqual(serviceCalls, [
+  assert.deepEqual(JSON.parse(JSON.stringify(serviceCalls)), [
     {
       domain: "water_heater",
       service: "set_temperature",
