@@ -747,7 +747,7 @@ class XiaomiKettleCard extends HTMLElement {
 
   _selectedActionMode() {
     const target = this._settingValue("targetTemp");
-    return Number.isFinite(target) && target >= 91 ? "boil" : "heat";
+    return Number.isFinite(target) && target === 99 ? "boil" : "heat";
   }
 
   async _onMainAction() {

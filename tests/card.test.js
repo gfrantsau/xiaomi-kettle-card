@@ -1,0 +1,270 @@
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import vm from "node:vm";
+
+const source = readFileSync(new URL("../xiaomi-kettle-card.js", import.meta.url), "utf8");
+const customElementsRegistry = new Map();
+
+class FakeHTMLElement {
+  attachShadow() {
+    this.shadowRoot = {};
+    return this.shadowRoot;
+  }
+}
+
+const sandbox = {
+  console,
+  HTMLElement: FakeHTMLElement,
+  customElements: {
+    define(name, constructor) {
+      customElementsRegistry.set(name, constructor);
+    },
+    get(name) {
+      return customElementsRegistry.get(name);
+    },
+  },
+  window: { customCards: [] },
+  navigator: { vibrate() {} },
+  document: {},
+  ResizeObserver: class {
+    observe() {}
+    disconnect() {}
+  },
+  setTimeout,
+  clearTimeout,
+  setInterval,
+  clearInterval,
+};
+
+vm.runInNewContext(source, sandbox, { filename: "xiaomi-kettle-card.js" });
+
+const Card = customElementsRegistry.get("xiaomi-kettle-card");
+assert.ok(Card, "card custom element is registered");
+
+function createCard({
+  target = 90,
+  status = "Standby",
+  current = 25,
+  keepWarm = "off",
+} = {}) {
+  const ids = {
+    kettle: "water_heater.kitchen_xiaomi_smart_kettle_2_pro",
+    keepWarmTemp: "water_heater.kitchen_xiaomi_smart_kettle_2_pro_keep_warm_temperature",
+    status: "sensor.kitchen_xiaomi_smart_kettle_2_pro_status",
+    temperature: "sensor.kitchen_xiaomi_smart_kettle_2_pro_water_temperature",
+    lifted: "binary_sensor.kitchen_xiaomi_smart_kettle_2_pro_lifted",
+    warmingTime: "sensor.kitchen_xiaomi_smart_kettle_2_pro_warming_time",
+    keepWarmTime: "number.kitchen_xiaomi_smart_kettle_2_pro_keep_warm_time",
+    heat: "button.kitchen_xiaomi_smart_kettle_2_pro_heat",
+    boil: "button.kitchen_xiaomi_smart_kettle_2_pro_boil",
+    stop: "button.kitchen_xiaomi_smart_kettle_2_pro_stop",
+  };
+
+  const serviceCalls = [];
+  const hass = {
+    config: { unit_system: { temperature: "°C" } },
+    states: {
+      [ids.kettle]: {
+        state: "on",
+        attributes: { temperature: target },
+      },
+      [ids.keepWarmTemp]: {
+        state: keepWarm,
+        attributes: { temperature: 60 },
+      },
+      [ids.status]: {
+        state: status,
+        attributes: {},
+      },
+      [ids.temperature]: {
+        state: String(current),
+        attributes: { unit_of_measurement: "°C" },
+      },
+      [ids.lifted]: {
+        state: "off",
+        attributes: {},
+      },
+      [ids.warmingTime]: {
+        state: "0",
+        attributes: { unit_of_measurement: "min" },
+      },
+      [ids.keepWarmTime]: {
+        state: "2",
+        attributes: { min: 1, max: 24, step: 0.5 },
+      },
+      [ids.heat]: { state: "unknown", attributes: {} },
+      [ids.boil]: { state: "unknown", attributes: {} },
+      [ids.stop]: { state: "unknown", attributes: {} },
+    },
+    entities: {},
+    async callService(domain, service, data) {
+      serviceCalls.push({ domain, service, data });
+    },
+  };
+
+  const card = new Card();
+  card.setConfig({ entity: ids.kettle, name: "Kitchen" });
+  card._hass = hass;
+  card._entities = card._resolveEntities();
+  card._update = () => {};
+  card._press = async (id) => {
+    serviceCalls.push({ pressed: id });
+    return true;
+  };
+
+  return { card, hass, ids, serviceCalls };
+}
+
+test("setConfig keeps only supported user-facing options", () => {
+  const card = new Card();
+  card.setConfig({
+    entity: "water_heater.kettle",
+    name: "Kitchen",
+    image: "/local/kettle.png",
+    border: false,
+    heat_entity: "button.bad",
+  });
+
+  assert.deepEqual(card._config, {
+    name: "Xiaomi Smart Kettle 2 Pro",
+    border: false,
+    entity: "water_heater.kettle",
+    image: "/local/kettle.png",
+  });
+});
+
+test("status normalization and classification cover all active states", () => {
+  const { card } = createCard();
+
+  assert.equal(card._normalizeStatus("Cooling_Down"), "cooling down");
+  assert.equal(card._normalizeStatus("Boiling"), "boiling");
+
+  for (const [state, expected] of [
+    ["Standby", "standby"],
+    ["Heating", "heating"],
+    ["Boiling", "boiling"],
+    ["Cooling down", "cooling down"],
+    ["Keeping warm", "keeping warm"],
+  ]) {
+    assert.equal(card._statusKind({ state, attributes: {} }), expected);
+  }
+
+  assert.equal(card._statusKind({ state: "unknown", attributes: {} }), "unknown");
+});
+
+test("temperature and time helpers clamp and normalize values", () => {
+  const { card } = createCard();
+
+  assert.equal(card._clampStep(39, 40, 99, 1), 40);
+  assert.equal(card._clampStep(98.6, 40, 99, 1), 99);
+  assert.equal(card._clampStep(120, 40, 99, 1), 99);
+  assert.equal(card._fmtHours(2.5), "02:30");
+  assert.equal(card._fmtRemaining(45), "00:45 left");
+
+  assert.equal(card._timeFactor({ attributes: { unit_of_measurement: "h" } }), 1);
+  assert.equal(card._timeFactor({ attributes: { unit_of_measurement: "min" } }), 60);
+  assert.equal(card._timeFactor({ attributes: { unit_of_measurement: "s" } }), 3600);
+  assert.equal(card._stateMinutes({ state: "1.5", attributes: { unit_of_measurement: "h" } }), 90);
+  assert.equal(card._stateMinutes({ state: "120", attributes: { unit_of_measurement: "s" } }), 2);
+});
+
+test("entity discovery resolves the kettle and its related entities", () => {
+  const { card, ids } = createCard();
+
+  assert.deepEqual(card._entities, {
+    kettle: ids.kettle,
+    status: ids.status,
+    temperature: ids.temperature,
+    lifted: ids.lifted,
+    warmingTime: ids.warmingTime,
+    boil: ids.boil,
+    heat: ids.heat,
+    stop: ids.stop,
+    target: ids.kettle,
+    keepWarmTemp: ids.keepWarmTemp,
+    keepWarmControl: ids.keepWarmTemp,
+    keepWarmTime: ids.keepWarmTime,
+    boilingNotification: null,
+    doNotDisturb: null,
+    keepWarmNotification: null,
+    rememberTemperatureAfterLifting: null,
+  });
+});
+
+test("action mode uses Heat for 40-98°C and Boil only at 99°C", () => {
+  const { card } = createCard({ target: 98 });
+  assert.equal(card._selectedActionMode(), "heat");
+
+  card._hass.states[card._entities.kettle].attributes.temperature = 99;
+  assert.equal(card._selectedActionMode(), "boil");
+
+  card._hass.states[card._entities.kettle].attributes.temperature = 91;
+  assert.equal(card._selectedActionMode(), "heat");
+});
+
+test("main action presses Heat or Boil according to the selected target", async () => {
+  const heat = createCard({ target: 90 });
+  await heat.card._onMainAction();
+  assert.deepEqual(heat.serviceCalls, [{ pressed: heat.ids.heat }]);
+  heat.card._clearPending();
+
+  const boil = createCard({ target: 99 });
+  await boil.card._onMainAction();
+  assert.deepEqual(boil.serviceCalls, [{ pressed: boil.ids.boil }]);
+  boil.card._clearPending();
+});
+
+test("main action stops an active kettle and disables Keep Warm", async () => {
+  const { card, ids, serviceCalls } = createCard({
+    status: "Heating",
+    keepWarm: "on",
+  });
+
+  await card._onMainAction();
+
+  assert.deepEqual(serviceCalls, [
+    { pressed: ids.stop },
+    {
+      domain: "water_heater",
+      service: "turn_off",
+      data: { entity_id: ids.keepWarmTemp },
+    },
+  ]);
+  card._clearPending();
+});
+
+test("target temperature updates Keep Warm temperature before lowering the target", async () => {
+  const { card, ids, serviceCalls } = createCard({ target: 60 });
+
+  card._hass.states[ids.keepWarmTemp].attributes.temperature = 80;
+  await card._setTargetTemperature(70);
+
+  assert.deepEqual(serviceCalls, [
+    {
+      domain: "water_heater",
+      service: "set_temperature",
+      data: { entity_id: ids.keepWarmTemp, temperature: 70 },
+    },
+    {
+      domain: "water_heater",
+      service: "set_temperature",
+      data: { entity_id: ids.kettle, temperature: 70 },
+    },
+  ]);
+});
+
+test("pending state provides optimistic start and stop transitions", () => {
+  const { card } = createCard({ status: "Standby" });
+
+  card._pending = { target: "on", mode: "boil", until: Date.now() + 10000 };
+  let result = card._applyPending(card._read());
+  assert.equal(result.status, "Boiling");
+  assert.equal(result.active, true);
+
+  card._pending = { target: "off", until: Date.now() + 10000 };
+  card._hass.states[card._entities.status].state = "Heating";
+  result = card._applyPending(card._read());
+  assert.equal(result.status, "Standby");
+  assert.equal(result.active, false);
+});
