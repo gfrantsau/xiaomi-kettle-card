@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../xiaomi-kettle-card.js", import.meta.url), "utf8");
+const packageMetadata = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const customElementsRegistry = new Map();
 
 class FakeHTMLElement {
@@ -115,6 +116,12 @@ function createCard({
 
   return { card, hass, ids, serviceCalls };
 }
+
+test("card source version matches package version", () => {
+  const match = source.match(/const CARD_VERSION = "([^"]+)";/);
+  assert.ok(match, "CARD_VERSION constant is present");
+  assert.equal(match[1], packageMetadata.version);
+});
 
 test("setConfig keeps only supported user-facing options", () => {
   const card = new Card();
