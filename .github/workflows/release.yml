@@ -2,11 +2,15 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*.*.*"
+    branches:
+      - main
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
 
 jobs:
   verify:
@@ -23,11 +27,8 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Verify release version
-        env:
-          GITHUB_REF_NAME: ${{ github.ref_name }}
-        run: |
-          node -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); const expected="v"+p.version; if(process.env.GITHUB_REF_NAME!==expected) { throw new Error(`Tag ${process.env.GITHUB_REF_NAME} does not match package version ${p.version}`); }'
+      - name: Verify package metadata
+        run: node -e "const fs=require('node:fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); if(!/^\\d+\\.\\d+\\.\\d+$/.test(p.version)) process.exit(1)"
 
       - name: Check JavaScript syntax
         run: npm run check
@@ -44,11 +45,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Publish release
+      - name: Verify release version
+        id: version
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            xiaomi-kettle-card.js \
-            --title "Xiaomi Kettle Card ${GITHUB_REF_NAME}" \
-            --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; nothing to publish."
+            exit 0
+          fi
+
+          gh release create "$TAG"             xiaomi-kettle-card.js             --title "Xiaomi Kettle Card $TAG"             --generate-notes             --target "$GITHUB_SHA"
