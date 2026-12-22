@@ -139,9 +139,9 @@ Please test state transitions in Home Assistant when changing kettle behavior, s
 
 ## Release process
 
-Releases use semantic version tags such as `v1.0.8`.
+Releases are created automatically from `main` when the version in `package.json` does not already have a GitHub Release.
 
-HACS uses the latest GitHub release when releases are present, so publish a full GitHub Release after pushing the tag.
+To publish a new release, bump `package.json` to the new semantic version, update the card version, and push to `main`. GitHub Actions verifies the code and tests, then creates the matching tag and GitHub Release automatically.
 
 Release notes for `1.0.8` are in [`RELEASE_NOTES_v1.0.8.md`](RELEASE_NOTES_v1.0.8.md).
 
