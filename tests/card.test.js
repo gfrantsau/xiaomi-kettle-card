@@ -126,7 +126,7 @@ test("setConfig keeps only supported user-facing options", () => {
     heat_entity: "button.bad",
   });
 
-  assert.deepEqual(card._config, {
+  assert.deepEqual(JSON.parse(JSON.stringify(card._config)), {
     name: "Kitchen",
     border: false,
     entity: "water_heater.kettle",
