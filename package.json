@@ -1,7 +1,7 @@
 {
   "name": "xiaomi-kettle-card",
   "private": true,
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "Lovelace card for the Xiaomi Smart Kettle 2 Pro Home Assistant integration.",
   "type": "module",
   "engines": {
