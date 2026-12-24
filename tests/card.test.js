@@ -324,11 +324,17 @@ test("screen switching uses directional horizontal positioning without transform
   assert.doesNotMatch(source, /will-change: transform/);
 });
 
-test("card chrome is a single overlay above a clipped content frame", () => {
-  assert.match(source, /\.frame \{[^}]*overflow: hidden;[^}]*border-radius: inherit;/);
-  assert.match(source, /ha-card::after \{[\s\S]*?border: 1px solid rgba\(255,255,255,\.14\);[\s\S]*?border-radius: inherit;[\s\S]*?pointer-events: none;[\s\S]*?z-index: 20;/);
-  assert.match(source, /ha-card\.noborder::after \{[^}]*border-color: transparent;/);
-  assert.doesNotMatch(source, /\.frame \{[^}]*border:/);
+test("ha-card chrome is disabled and the frame owns the single visual border", () => {
+  assert.match(source, /--ha-card-background: transparent;/);
+  assert.match(source, /--ha-card-border-width: 0px;/);
+  assert.match(source, /--ha-card-border-color: transparent;/);
+  assert.match(source, /--ha-card-border-radius: 0px;/);
+  assert.match(source, /--ha-card-box-shadow: none;/);
+  assert.match(source, /--ha-card-backdrop-filter: none;/);
+  assert.match(source, /\.frame \{[^}]*inset: 0;[^}]*overflow: hidden;[\s\S]*?border: 1px solid rgba\(255,255,255,\.14\);[\s\S]*?border-radius: 28px;/);
+  assert.match(source, /ha-card\.noborder \.frame \{[^}]*border-color: transparent;/);
+  assert.doesNotMatch(source, /ha-card::after/);
+  assert.doesNotMatch(source, /\.surface \{/);
   assert.doesNotMatch(source, /\.surface \{/);
 
   const frameStart = source.indexOf('<div class="frame">');
