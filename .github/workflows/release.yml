@@ -63,7 +63,7 @@ jobs:
             exit 0
           fi
 
-          NOTES_FILE="RELEASE_NOTES_${TAG#v}.md"
+          NOTES_FILE="RELEASE_NOTES.md"
           if [ -f "$NOTES_FILE" ]; then
             gh release create "$TAG" \
               xiaomi-kettle-card.js \

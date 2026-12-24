@@ -141,9 +141,11 @@ Please test state transitions in Home Assistant when changing kettle behavior, s
 
 Releases are created automatically from `main` when the version in `package.json` changes to a version that does not already have a GitHub Release.
 
-GitHub Actions runs JavaScript syntax checks and the test suite, then creates the matching Git tag and GitHub Release and attaches `xiaomi-kettle-card.js`. When `RELEASE_NOTES_vX.Y.Z.md` exists, it is used as the release description.
+GitHub Actions runs JavaScript syntax checks and the test suite, then creates the matching Git tag and GitHub Release and attaches `xiaomi-kettle-card.js`. The contents of the single `RELEASE_NOTES.md` file are used as the release description.
 
-Release notes for the current version `1.0.9` are in [`RELEASE_NOTES_v1.0.9.md`](RELEASE_NOTES_v1.0.9.md).
+For each new release, update `RELEASE_NOTES.md` with that version's notes and update the version in `package.json`. The cumulative release history remains in [`CHANGELOG.md`](CHANGELOG.md).
+
+Current release notes: [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
 
 ## License
 
