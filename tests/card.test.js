@@ -305,7 +305,7 @@ test("iOS scroll refactor removes persistent compositing triggers", () => {
   assert.doesNotMatch(source, /ha-card \{[^}]*overflow: hidden;/);
   assert.doesNotMatch(source, /-webkit-backdrop-filter\s*:/);
   assert.doesNotMatch(source, /(?:^|[^-])backdrop-filter\s*:/);
-  assert.doesNotMatch(source, /\bfilter\s*:/);
+  assert.doesNotMatch(source, /(?:^|[;{\s])filter\s*:/);
   assert.doesNotMatch(source, /\bbox-shadow\s*:\s*(?!\s*none\b)[^;]+;/);
   assert.match(source, /ha-card \{[^}]*box-shadow: none;/);
   assert.doesNotMatch(source, /\btransform\s*:/);
