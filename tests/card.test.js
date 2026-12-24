@@ -310,7 +310,7 @@ test("iOS scroll refactor removes persistent compositing triggers", () => {
   assert.doesNotMatch(source, /\btransform\s*:/);
   assert.doesNotMatch(source, /\btranslate\s*:/);
   assert.doesNotMatch(source, /opacity: \.85/);
-  assert.match(source, /\.views \{[^}]*overflow: clip;/);
+  assert.match(source, /\.views \{[^}]*overflow: clip;[^}]*border-radius: inherit;/);
 });
 
 test("screen switching uses directional horizontal positioning without transforms", () => {
@@ -321,6 +321,18 @@ test("screen switching uses directional horizontal positioning without transform
   assert.doesNotMatch(source, /clip-path:/);
   assert.doesNotMatch(source, /\.view[^}]*translateX/);
   assert.doesNotMatch(source, /will-change: transform/);
+});
+
+test("picker stays inside the clipped card viewport and settings rows are fixed", () => {
+  const viewsStart = source.indexOf('<div class="views">');
+  const pickerStart = source.indexOf('<div class="picker" id="picker"');
+  const cardEnd = source.indexOf('</ha-card>');
+  assert.ok(viewsStart >= 0);
+  assert.ok(pickerStart > viewsStart);
+  assert.ok(pickerStart < cardEnd);
+  assert.match(source, /\.srows \{[^}]*overflow: hidden;/);
+  assert.doesNotMatch(source, /\.srows \{[^}]*overflow-y: auto;/);
+  assert.doesNotMatch(source, /\.srows::-webkit-scrollbar/);
 });
 
 test("main layout uses non-transform centering", () => {
