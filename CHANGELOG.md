@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.11 - 2026-12-24
+
+- Restored Heat/Boil running-mode behavior to match v1.0.8.
+- Reduced iPhone/Safari scroll repaint sensitivity by removing transform-based centering from the main card layout.
+- Added regression tests for both changes.
+
 ## 1.0.10 - 2026-12-24
 
 - Fixed iPhone/Safari scroll jitter by removing transform-based full-card screen layers from the main/settings transition.
