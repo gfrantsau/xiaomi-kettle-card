@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.21
+ * xiaomi-kettle-card v1.0.22
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -365,11 +365,11 @@ class XiaomiKettleCard extends HTMLElement {
         ha-card {
           position: relative; container-type: inline-size; aspect-ratio: 866 / 519; overflow: visible;
           background: transparent; color: var(--primary-text-color, #fff);
-          border: 0; border-radius: 0; box-shadow: none;
+          border: 0; border-radius: 28px; box-shadow: none;
           --ha-card-background: transparent;
           --ha-card-border-width: 0px;
           --ha-card-border-color: transparent;
-          --ha-card-border-radius: 0px;
+          --ha-card-border-radius: 28px;
           --ha-card-box-shadow: none;
           --ha-card-backdrop-filter: none;
           font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -467,7 +467,7 @@ class XiaomiKettleCard extends HTMLElement {
         }
 
         .frame { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
-                 border: 1px solid rgba(255,255,255,.14); border-radius: 28px; }
+                 border: 1px solid rgba(255,255,255,.14); border-radius: inherit; }
         ha-card.noborder .frame { border-color: transparent; }
 
         .views { position: absolute; inset: 0; }
@@ -1234,7 +1234,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.21";
+const CARD_VERSION = "1.0.22";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);
