@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.22
+ * xiaomi-kettle-card v1.0.23
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -365,17 +365,20 @@ class XiaomiKettleCard extends HTMLElement {
         ha-card {
           position: relative; container-type: inline-size; aspect-ratio: 866 / 519; overflow: visible;
           background: transparent; color: var(--primary-text-color, #fff);
-          border: 0; border-radius: 28px; box-shadow: none;
+          border: 0; border-radius: var(--card-frame-radius); box-shadow: none;
+          --card-frame-radius: 28px;
+          --card-frame-border-width: 1px;
           --ha-card-background: transparent;
           --ha-card-border-width: 0px;
           --ha-card-border-color: transparent;
-          --ha-card-border-radius: 28px;
+          --ha-card-border-radius: var(--card-frame-radius);
           --ha-card-box-shadow: none;
           --ha-card-backdrop-filter: none;
           font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
           -webkit-font-smoothing: antialiased; user-select: none;
           --accent: #6b6e75; --accent2: #6b6e75; --glow: transparent;
         }
+        ha-card.noborder { --card-frame-border-width: 0px; }
         ha-card[data-mode="heating"] { --accent: #f6a23a; --accent2: #f58a2b; --glow: rgba(246,162,58,.55); }
         ha-card[data-mode="ready"]   { --accent: #4cd97b; --accent2: #30c15f; --glow: rgba(76,217,123,.45); }
         ha-card[data-mode="cooling"] { --accent: #9db4d6; --accent2: #7f98bf; --glow: rgba(157,180,214,.35); }
@@ -467,8 +470,7 @@ class XiaomiKettleCard extends HTMLElement {
         }
 
         .frame { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
-                 border: 1px solid rgba(255,255,255,.14); border-radius: inherit; }
-        ha-card.noborder .frame { border-color: transparent; }
+                 border: var(--card-frame-border-width) solid rgba(255,255,255,.14); border-radius: var(--card-frame-radius); }
 
         .views { position: absolute; inset: 0; }
 
@@ -527,6 +529,7 @@ class XiaomiKettleCard extends HTMLElement {
 
         /* scroll wheel picker (value selection) */
         .picker { position: absolute; inset: 0; z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; padding: 4.2% 6% 5%;
+                  border-radius: calc(var(--card-frame-radius) - var(--card-frame-border-width)); overflow: hidden;
                   background: rgba(22,23,26,.98);
                   visibility: hidden; opacity: 0; transition: opacity .22s, visibility 0s linear .22s; --gc: #ffbe3d; }
         .picker[data-mode="boil"] { --gc: #ff6f2c; }
@@ -1234,7 +1237,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.22";
+const CARD_VERSION = "1.0.23";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);

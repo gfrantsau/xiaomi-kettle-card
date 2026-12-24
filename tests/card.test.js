@@ -324,20 +324,21 @@ test("screen switching uses directional horizontal positioning without transform
   assert.doesNotMatch(source, /will-change: transform/);
 });
 
-test("ha-card chrome is disabled and the frame owns the single visual border", () => {
+test("card frame and picker share radius geometry and respect border config", () => {
+  assert.match(source, /--card-frame-radius: 28px;/);
+  assert.match(source, /--card-frame-border-width: 1px;/);
+  assert.match(source, /ha-card\.noborder \{[^}]*--card-frame-border-width: 0px;/);
+  assert.match(source, /border-radius: var\(--card-frame-radius\);/);
+  assert.match(source, /--ha-card-border-radius: var\(--card-frame-radius\);/);
+  assert.match(source, /\.frame \{[^}]*border: var\(--card-frame-border-width\) solid rgba\(255,255,255,\.14\); border-radius: var\(--card-frame-radius\);/);
+  assert.match(source, /\.picker \{[^}]*border-radius: calc\(var\(--card-frame-radius\) - var\(--card-frame-border-width\)\); overflow: hidden;/);
   assert.match(source, /--ha-card-background: transparent;/);
   assert.match(source, /--ha-card-border-width: 0px;/);
   assert.match(source, /--ha-card-border-color: transparent;/);
-  assert.match(source, /--ha-card-border-radius: 28px;/);
-  assert.match(source, /ha-card \{[^}]*border-radius: 28px;/);
   assert.match(source, /--ha-card-box-shadow: none;/);
   assert.match(source, /--ha-card-backdrop-filter: none;/);
-  assert.match(source, /\.frame \{[^}]*inset: 0;[^}]*overflow: hidden;[\s\S]*?border: 1px solid rgba\(255,255,255,\.14\);[\s\S]*?border-radius: inherit;/);
-  assert.match(source, /ha-card\.noborder \.frame \{[^}]*border-color: transparent;/);
   assert.doesNotMatch(source, /ha-card::after/);
   assert.doesNotMatch(source, /\.surface \{/);
-  assert.doesNotMatch(source, /\.surface \{/);
-
   const frameStart = source.indexOf('<div class="frame">');
   const viewsStart = source.indexOf('<div class="views">');
   const pickerStart = source.indexOf('<div class="picker" id="picker"');
@@ -350,7 +351,6 @@ test("ha-card chrome is disabled and the frame owns the single visual border", (
   assert.doesNotMatch(source, /\.srows \{[^}]*overflow(?:-y)?:/);
   assert.doesNotMatch(source, /\.srows::-webkit-scrollbar/);
 });
-
 
 test("main layout uses non-transform centering", () => {
   assert.match(source, /\.info \{[^}]*margin-left: -22%;/);
