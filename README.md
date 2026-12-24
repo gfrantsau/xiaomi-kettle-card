@@ -4,7 +4,7 @@ A dependency-free Lovelace card for the [Xiaomi Smart Kettle 2 Pro](https://gith
 
 ![HACS](https://img.shields.io/badge/HACS-Dashboard-41BDF5.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.12-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.9-blue.svg)
 
 ![Xiaomi Smart Kettle 2 Pro Card](docs/screenshot.png)
 
@@ -139,11 +139,11 @@ Please test state transitions in Home Assistant when changing kettle behavior, s
 
 ## Release process
 
-Releases are created automatically from `main` when the version in `package.json` changes to a version without an existing GitHub Release.
+Releases are created automatically from `main` when the version in `package.json` changes to a version that does not already have a GitHub Release.
 
-GitHub Actions runs syntax checks and tests, then creates the matching GitHub Release with the repository release notes file. GitHub Actions verifies the code and tests, then creates the matching tag and GitHub Release automatically. When a matching `RELEASE_NOTES_vX.Y.Z.md` file exists, that file is used as the release body.
+GitHub Actions runs JavaScript syntax checks and the test suite, then creates the matching Git tag and GitHub Release and attaches `xiaomi-kettle-card.js`. When `RELEASE_NOTES_vX.Y.Z.md` exists, it is used as the release description.
 
-Release notes for `1.0.12` are in [`RELEASE_NOTES_v1.0.12.md`](RELEASE_NOTES_v1.0.12.md).
+Release notes for the current version `1.0.9` are in [`RELEASE_NOTES_v1.0.9.md`](RELEASE_NOTES_v1.0.9.md).
 
 ## License
 

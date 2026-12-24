@@ -1,12 +1,14 @@
-## v1.0.9
+# Xiaomi Kettle Card v1.0.9
 
-### Changed
+## Summary
 
-- Added `isolation: isolate` and `contain: paint` to the card surface.
-- Removed the action bar's `backdrop-filter` blur.
-- Restored `visibility` gating for the sliding main/settings views so the inactive view remains hidden during the screen transition.
+This release consolidates the rendering and interaction fixes developed after v1.0.8. It keeps the current card implementation and makes the tested UI fixes available under the next patch version.
 
-### Technical
+## Changes
 
-- Updated card version to `1.0.9`.
-- Heat / Boil selection, Keep Warm entity handling, target temperature limits, pending action logic, and status-source logic are unchanged in this release.
+- Restored the directional horizontal Main/Settings transition using horizontal positioning without transform-based screen movement.
+- Improved iOS scroll stability by removing persistent compositing triggers and keeping `ha-card` itself free of overflow clipping.
+- Made the custom card frame the single owner of the visible border, clipping, and rounded corners while disabling Home Assistant's built-in card chrome.
+- Matched the temperature picker corner radius to the card frame and the configured border width; `border: true` retains the visible 1px frame, while `border: false` removes it.
+- Made Settings content fixed and non-scrollable.
+- Added regression tests for the screen transition, card/picker geometry, border configuration, and fixed Settings layout.
