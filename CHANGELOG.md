@@ -2,6 +2,13 @@
 
 ## 1.0.9 - 2026-12-24
 
+- Added an explicit rendering boundary to `ha-card` with `isolation: isolate` and `contain: paint`.
+- Removed the action bar's `backdrop-filter` blur.
+- Restored visibility gating for the sliding main/settings views so the inactive view remains hidden during the transition.
+- No changes to kettle state/entity logic or Heat / Boil / Keep Warm behavior.
+
+## 1.0.9 - 2026-12-24
+
 - Fixed the status text shown below the water temperature so it now uses the status from the kettle entity resolved for the selected card instead of a hardcoded status sensor.
 - Removed the hardcoded `STATUS_SENSOR` dependency and the separate status-text helper.
 - Added an explicit rendering boundary to `ha-card` with `isolation: isolate` and `contain: paint`.
