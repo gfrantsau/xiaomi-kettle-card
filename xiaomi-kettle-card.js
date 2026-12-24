@@ -1232,7 +1232,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.10";
+const CARD_VERSION = "1.0.11";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);
