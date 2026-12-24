@@ -332,7 +332,7 @@ test("ha-card chrome is disabled and the frame owns the single visual border", (
   assert.match(source, /ha-card \{[^}]*border-radius: 28px;/);
   assert.match(source, /--ha-card-box-shadow: none;/);
   assert.match(source, /--ha-card-backdrop-filter: none;/);
-  assert.match(source, /\.frame \{[^}]*inset: 0;[^}]*overflow: hidden;[\s\S]*?border: 1px solid rgba\(255,255,255,\.14\);[\s\S]*?border-radius: 28px;/);
+  assert.match(source, /\.frame \{[^}]*inset: 0;[^}]*overflow: hidden;[\s\S]*?border: 1px solid rgba\(255,255,255,\.14\);[\s\S]*?border-radius: inherit;/);
   assert.match(source, /ha-card\.noborder \.frame \{[^}]*border-color: transparent;/);
   assert.doesNotMatch(source, /ha-card::after/);
   assert.doesNotMatch(source, /\.surface \{/);
