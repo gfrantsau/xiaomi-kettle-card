@@ -331,7 +331,7 @@ test("card content uses one clipped surface and picker is a sibling of the scree
   assert.ok(viewsStart > surfaceStart);
   assert.ok(pickerStart > viewsStart);
   assert.ok(pickerStart < cardEnd);
-  assert.match(source, /\.surface \{[^}]*overflow: hidden;[^}]*border-radius: inherit;/);
+  assert.match(source, /\.surface \{[^}]*border-radius: inherit;[^}]*overflow: hidden;/);
   assert.doesNotMatch(source, /\.views \{[^}]*overflow:/);
   assert.match(source, /\.srows \{[^}]*display: flex;[^}]*justify-content: center;/);
   assert.doesNotMatch(source, /\.srows \{[^}]*overflow(?:-y)?:/);
