@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.11
+ * xiaomi-kettle-card v1.0.12
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -363,8 +363,8 @@ class XiaomiKettleCard extends HTMLElement {
       <style>
         :host { display: block; }
         ha-card {
-          position: relative; container-type: inline-size; aspect-ratio: 866 / 519; overflow: hidden;
-          background: transparent; box-shadow: none; border-radius: 28px;
+          position: relative; container-type: inline-size; aspect-ratio: 866 / 519; overflow: visible;
+          background: transparent; border-radius: 28px;
           border: 1px solid rgba(255,255,255,.14);
           color: var(--primary-text-color, #fff);
           font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -381,10 +381,9 @@ class XiaomiKettleCard extends HTMLElement {
         .title { font-size: max(13px, 3.3cqw); font-weight: 600; letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; }
 
         .photo { left: 11%; bottom: 15%; width: 40%; height: 58%; object-fit: contain; object-position: left bottom;
-                 filter: drop-shadow(0 2.4cqw 2.6cqw rgba(0,0,0,.45)); transition: opacity .5s; }
+                 transition: none; }
         .photo.fb svg { width: 100%; height: 100%; }
-        ha-card[data-mode="off"] .photo { opacity: .85; }
-
+        
         /* temperature info block (replaces the gauge) */
         .info { left: 72.85%; top: 12%; bottom: 30%; width: 44%; margin-left: -22%; box-sizing: border-box;
                 display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .9cqw; }
@@ -399,9 +398,9 @@ class XiaomiKettleCard extends HTMLElement {
         .actions { position: absolute; left: 72.85%; top: 72.6%; margin-left: calc(var(--action-width, 44%) / -2); height: 18.9%; width: var(--action-width, 44%); display: flex; }
         .actionbar {
           position: relative; flex: 1 1 0; min-width: 0;
-          display: flex; align-items: stretch; overflow: hidden;
+          display: flex; align-items: stretch;
           border: 1.5px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.1);
-          transition: background .3s, border-color .3s, box-shadow .3s, opacity .3s;
+          transition: background .3s, border-color .3s, opacity .3s;
           --gc: #ffbe3d; --gcs: rgba(255,190,61,.55); --gct: rgba(255,190,61,.14);
         }
         /* Action accent: red for Heat / Boil, blue for Cooling down / Keeping warm. */
@@ -411,36 +410,34 @@ class XiaomiKettleCard extends HTMLElement {
         .actionbar[data-mode="keep"] { --gc: #4da3ff; --gcs: rgba(77,163,255,.55); --gct: rgba(77,163,255,.14); }
         .actionbar.on {
           border-color: var(--gc); background: var(--gct);
-          box-shadow: 0 0 1.3cqw var(--gcs), inset 0 0 1.3cqw var(--gct);
         }
         .actionbar.dim { opacity: .45; }
         .seg {
           touch-action: manipulation; border: 0; margin: 0; background: transparent; outline: none;
           color: rgba(255,255,255,.9); font: inherit; cursor: pointer;
-          transition: background .2s, color .2s, transform .15s;
+          transition: background .2s, color .2s;
           -webkit-tap-highlight-color: transparent;
         }
         .seg:hover { background: rgba(255,255,255,.08); }
-        .seg:active { transform: scale(.97); }
-        .seg:focus-visible { box-shadow: inset 0 0 0 2px rgba(255,255,255,.45); }
+        .seg:active { background: rgba(255,255,255,.08); }
+        .seg:focus-visible { outline: 2px solid rgba(255,255,255,.45); outline-offset: -2px; }
         .seg:disabled { pointer-events: none; }
 
         .seg-main {
           flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center;
-          gap: 1.9cqw; padding: 0 2.6cqw;
+          gap: 1.9cqw; padding: 0 2.6cqw; border-radius: inherit;
         }
         .actionbar.on .seg-main { color: #fff; }
         .seg-main .ico {
           flex: 0 0 auto; height: 54%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
           background: rgba(255,255,255,.12); color: rgba(255,255,255,.92);
-          transition: background .3s, color .3s, box-shadow .3s;
+          transition: background .3s, color .3s;
         }
         .seg-main .ico svg { width: 54%; height: 54%; display: block; }
         .actionbar.on:not(.kw) .seg-main .ico { background: var(--gc); color: #17181b; }
         /* Keeping warm / Cooling down use the same blue accent as the action button. */
         .actionbar.kw .seg-main .ico {
           background: var(--gc); color: #07131f;
-          box-shadow: 0 0 1cqw var(--gcs);
         }
         .seg-main .txt { display: flex; flex-direction: row; align-items: center; gap: .7cqw; min-width: 0; line-height: 1; }
         .seg-main .lbl {
@@ -454,7 +451,7 @@ class XiaomiKettleCard extends HTMLElement {
         .seg-main .divider {
           display: inline-flex; align-items: center; justify-content: center;
           color: rgba(255,255,255,.58); font: inherit; font-weight: 400; line-height: 1;
-          height: 1em; transform: translateY(-.01em);
+          height: 1em;
         }
         .seg-main .sub:empty { display: none; }
 
@@ -465,13 +462,11 @@ class XiaomiKettleCard extends HTMLElement {
           .seg-main .ico { height: 46%; }
         }
 
-        .view { position: absolute; inset: 0; left: 100%; width: 100%; visibility: hidden;
-                transition: left .5s cubic-bezier(.22,.8,.2,1), visibility 0s linear .5s; }
-        .view.main { left: 0; }
-        ha-card:not([data-screen="settings"]) .view.main,
-        ha-card[data-screen="settings"] .view.settings { visibility: visible; transition: left .5s cubic-bezier(.22,.8,.2,1); }
-        ha-card[data-screen="settings"] .view.main { left: -100%; }
-        ha-card[data-screen="settings"] .view.settings { left: 0; }
+        .view { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; z-index: 0;
+                 transition: opacity .22s ease, visibility 0s linear .22s; }
+        .view.main { opacity: 1; visibility: visible; pointer-events: auto; z-index: 1; transition: opacity .22s ease; }
+        ha-card[data-screen="settings"] .view.main { opacity: 0; visibility: hidden; pointer-events: none; z-index: 0; }
+        ha-card[data-screen="settings"] .view.settings { opacity: 1; visibility: visible; pointer-events: auto; z-index: 1; transition: opacity .22s ease; }
 
         .iconbtn { touch-action: manipulation; position: relative; width: max(34px, 6.4cqw); height: max(34px, 6.4cqw); padding: 0; border: 0; border-radius: 50%;
                    display: grid; place-items: center; background: transparent; color: #fff; cursor: pointer;
@@ -513,15 +508,15 @@ class XiaomiKettleCard extends HTMLElement {
                touch-action: manipulation; flex: 0 0 auto; position: relative; width: var(--w); height: var(--h); padding: 0; border: 0; border-radius: 999px;
                background: rgba(255,255,255,.2); cursor: pointer; transition: background .25s; -webkit-tap-highlight-color: transparent; }
         .tgl .knob { position: absolute; top: var(--p); left: var(--p); width: calc(var(--h) - 2 * var(--p)); height: calc(var(--h) - 2 * var(--p));
-                     border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .25s cubic-bezier(.3,.8,.3,1); }
+                     border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.18); transition: left .25s cubic-bezier(.3,.8,.3,1); }
         .tgl.on { background: #4cd97b; }
-        .tgl.on .knob { transform: translateX(calc(var(--w) - var(--h))); }
+        .tgl.on .knob { left: calc(var(--p) + var(--w) - var(--h)); }
         .tgl:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
         .tgl:disabled { opacity: .4; pointer-events: none; }
 
         /* scroll wheel picker (value selection) */
         .picker { position: absolute; inset: 0; z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; padding: 4.2% 6% 5%;
-                  background: rgba(22,23,26,.86); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+                  background: rgba(22,23,26,.98);
                   visibility: hidden; opacity: 0; transition: opacity .22s, visibility 0s linear .22s; --gc: #ffbe3d; }
         .picker[data-mode="boil"] { --gc: #ff6f2c; }
         .picker.open { visibility: visible; opacity: 1; transition: opacity .22s; }
@@ -544,8 +539,8 @@ class XiaomiKettleCard extends HTMLElement {
         .pi.sel .pu { opacity: 1; }
         .pk-actions { display: flex; gap: 3cqw; }
         .pk-btn { touch-action: manipulation; flex: 1; height: max(38px, 8cqw); border: 0; border-radius: 999px; font: inherit;
-                  font-size: max(13px, 2.7cqw); font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s, background .2s; }
-        .pk-btn:active { transform: scale(.97); }
+                  font-size: max(13px, 2.7cqw); font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s; }
+        .pk-btn:active { background: rgba(255,255,255,.08); }
         .pk-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
         .pk-btn.cancel { background: rgba(255,255,255,.12); color: rgba(255,255,255,.92); }
         .pk-btn.ok { background: var(--gc); color: #17181b; font-weight: 600; }
@@ -657,14 +652,6 @@ class XiaomiKettleCard extends HTMLElement {
     if (candidates.some((value) => value === "cooling" || value === "cooling down" || value === "cooldown" || value.includes("cooling down"))) return STATUS_KIND.COOLING;
     if (candidates.some((value) => value === "standby" || value === "idle" || value === "off")) return STATUS_KIND.STANDBY;
     return candidates[0];
-  }
-
-  // Text under the temperature always comes from the resolved integration status entity.
-  _statusText() {
-    const st = this._state(this._entities.status);
-    if (!st || ["unavailable", "unknown", ""].includes(st.state)) return "Unavailable";
-    const text = String(this._localizedStatus(st)).replace(/(\.|…)+$/, "");
-    return `${text}...`;
   }
 
   _read() {
@@ -808,7 +795,7 @@ class XiaomiKettleCard extends HTMLElement {
 
     if (r.missing) {
       card.dataset.mode = "unavailable";
-      root.getElementById("status").textContent = this._statusText();
+      root.getElementById("status").textContent = "Unavailable";
       root.getElementById("cur").textContent = "--";
       root.getElementById("kwinfo").textContent = "";
       btn.disabled = true;
@@ -828,7 +815,7 @@ class XiaomiKettleCard extends HTMLElement {
     // As soon as it is returned, the next HA state update restores the actual status.
     root.getElementById("status").textContent = r.lifted
       ? "Lifted..."
-      : this._statusText();
+      : (r.status ? `${r.status}...` : "");
     root.getElementById("cur").textContent = r.cur !== null ? Math.round(r.cur) : "--";
 
     const runningMode = this._runMode(r);
@@ -1232,7 +1219,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.11";
+const CARD_VERSION = "1.0.12";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);
