@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.9
+ * xiaomi-kettle-card v1.0.10
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -37,9 +37,6 @@ const CHEVRON_RIGHT = `
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
   <path d="M9 6l6 6-6 6"/>
 </svg>`;
-
-// sensor shown under the temperature
-const STATUS_SENSOR = "sensor.kitchen_xiaomi_smart_kettle_2_pro_status";
 
 // how long the button keeps its instant (optimistic) state while waiting for the kettle status, ms
 const PENDING_MS = 6000;
@@ -366,7 +363,7 @@ class XiaomiKettleCard extends HTMLElement {
       <style>
         :host { display: block; }
         ha-card {
-          position: relative; isolation: isolate; contain: paint; container-type: inline-size; aspect-ratio: 866 / 519; overflow: hidden;
+          position: relative; container-type: inline-size; aspect-ratio: 866 / 519; overflow: hidden;
           background: transparent; box-shadow: none; border-radius: 28px;
           border: 1px solid rgba(255,255,255,.14);
           color: var(--primary-text-color, #fff);
@@ -468,13 +465,13 @@ class XiaomiKettleCard extends HTMLElement {
           .seg-main .ico { height: 46%; }
         }
 
-        .view { position: absolute; inset: 0; transform: translateX(100%); visibility: hidden;
-                transition: transform .5s cubic-bezier(.22,.8,.2,1), visibility 0s linear .5s; }
-        .view.main { transform: none; }
+        .view { position: absolute; inset: 0; left: 100%; width: 100%; visibility: hidden;
+                transition: left .5s cubic-bezier(.22,.8,.2,1), visibility 0s linear .5s; }
+        .view.main { left: 0; }
         ha-card:not([data-screen="settings"]) .view.main,
-        ha-card[data-screen="settings"] .view.settings { visibility: visible; transition: transform .5s cubic-bezier(.22,.8,.2,1); }
-        ha-card[data-screen="settings"] .view.main { transform: translateX(-100%); }
-        ha-card[data-screen="settings"] .view.settings { transform: none; }
+        ha-card[data-screen="settings"] .view.settings { visibility: visible; transition: left .5s cubic-bezier(.22,.8,.2,1); }
+        ha-card[data-screen="settings"] .view.main { left: -100%; }
+        ha-card[data-screen="settings"] .view.settings { left: 0; }
 
         .iconbtn { touch-action: manipulation; position: relative; width: max(34px, 6.4cqw); height: max(34px, 6.4cqw); padding: 0; border: 0; border-radius: 50%;
                    display: grid; place-items: center; background: transparent; color: #fff; cursor: pointer;
@@ -662,9 +659,9 @@ class XiaomiKettleCard extends HTMLElement {
     return candidates[0];
   }
 
-  // Text under the temperature: the sensor's own state, never the button's optimistic one.
+  // Text under the temperature always comes from the resolved integration status entity.
   _statusText() {
-    const st = this._state(STATUS_SENSOR) || this._state(this._entities.status);
+    const st = this._state(this._entities.status);
     if (!st || ["unavailable", "unknown", ""].includes(st.state)) return "Unavailable";
     const text = String(this._localizedStatus(st)).replace(/(\.|…)+$/, "");
     return `${text}...`;
@@ -741,9 +738,8 @@ class XiaomiKettleCard extends HTMLElement {
     if (!r.active) return null;
     const p = this._pending;
     if (p?.target === "on" && p.mode) return p.mode;
-    if (r.boiling) return "boil";
     if (this._lastStartedMode) return this._lastStartedMode;
-    return r.heating ? "heat" : null;
+    return this._selectedActionMode();
   }
 
   _selectedActionMode() {
@@ -1235,7 +1231,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.9";
+const CARD_VERSION = "1.0.10";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);

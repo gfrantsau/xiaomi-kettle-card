@@ -4,7 +4,7 @@ A dependency-free Lovelace card for the [Xiaomi Smart Kettle 2 Pro](https://gith
 
 ![HACS](https://img.shields.io/badge/HACS-Dashboard-41BDF5.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.9-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.10-blue.svg)
 
 ![Xiaomi Smart Kettle 2 Pro Card](docs/screenshot.png)
 
@@ -143,7 +143,7 @@ Releases are created automatically from `main` when the version in `package.json
 
 To publish a new release, bump `package.json` to the new semantic version, update the card version, and push to `main`. GitHub Actions verifies the code and tests, then creates the matching tag and GitHub Release automatically. When a matching `RELEASE_NOTES_vX.Y.Z.md` file exists, that file is used as the release body.
 
-Release notes for `1.0.9` are in [`RELEASE_NOTES_v1.0.9.md`](RELEASE_NOTES_v1.0.9.md).
+Release notes for `1.0.10` are in [`RELEASE_NOTES_v1.0.10.md`](RELEASE_NOTES_v1.0.10.md).
 
 ## License
 

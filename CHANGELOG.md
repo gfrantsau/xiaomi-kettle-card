@@ -1,19 +1,19 @@
 # Changelog
 
+## 1.0.10 - 2026-12-24
+
+- Fixed iPhone/Safari scroll jitter by removing transform-based full-card screen layers from the main/settings transition.
+- Kept the main/settings transition animated using horizontal positioning instead of GPU/composited transforms.
+- Removed the ineffective `isolation: isolate` and `contain: paint` workaround from `ha-card`.
+- Status text under the water temperature now reads only from the resolved integration status entity.
+- Physical `boiling` reported by the integration no longer changes the card's action mode from Heat to Boil; Boil remains selected only for a 99 °C target.
+- Added regression tests for resolved status handling, action-mode independence, and the iOS-sensitive screen transition structure.
+
 ## 1.0.9 - 2026-12-24
 
-- Added an explicit rendering boundary to `ha-card` with `isolation: isolate` and `contain: paint`.
 - Removed the action bar's `backdrop-filter` blur.
-- Restored visibility gating for the sliding main/settings views so the inactive view remains hidden during the transition.
-- No changes to kettle state/entity logic or Heat / Boil / Keep Warm behavior.
-
-## 1.0.9 - 2026-12-24
-
-- Fixed the status text shown below the water temperature so it now uses the status from the kettle entity resolved for the selected card instead of a hardcoded status sensor.
-- Removed the hardcoded `STATUS_SENSOR` dependency and the separate status-text helper.
-- Added an explicit rendering boundary to `ha-card` with `isolation: isolate` and `contain: paint`.
-- Removed the action bar backdrop blur.
-- Restored visibility gating for the sliding main/settings views so the inactive view remains hidden during the transition.
+- Restored visibility gating for the sliding main/settings views.
+- Added and then removed the ineffective paint-containment workaround after verification on the target iOS behavior.
 
 ## 1.0.8 - 2026-12-22
 

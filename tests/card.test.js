@@ -141,6 +141,16 @@ test("setConfig keeps only supported user-facing options", () => {
   });
 });
 
+test("status text follows the resolved integration status entity", () => {
+  const { card, hass, ids } = createCard({ status: "Heating" });
+  const resolvedStatus = "sensor.other_kettle_status";
+  hass.states[resolvedStatus] = { state: "Boiling", attributes: {} };
+  card._entities.status = resolvedStatus;
+  hass.states[ids.status].state = "Heating";
+
+  assert.equal(card._statusText(), "Boiling...");
+});
+
 test("status normalization and classification cover all active states", () => {
   const { card } = createCard();
 
@@ -283,6 +293,20 @@ test("target temperature updates Keep Warm temperature before lowering the targe
       data: { entity_id: ids.kettle, temperature: 70 },
     },
   ]);
+});
+
+test("physical boiling status does not change Heat/Boil action mode", () => {
+  const { card } = createCard({ target: 98, status: "Boiling" });
+  card._lastStartedMode = "heat";
+
+  assert.equal(card._runMode(card._read()), "heat");
+  assert.equal(card._selectedActionMode(), "heat");
+});
+
+test("screen transition does not use transform-based full-card views", () => {
+  assert.match(source, /\.view \{ position: absolute; inset: 0; left: 100%; width: 100%;/);
+  assert.doesNotMatch(source, /\.view \{[^}]*transform: translateX/);
+  assert.doesNotMatch(source, /will-change: transform/);
 });
 
 test("pending state provides optimistic start and stop transitions", () => {
