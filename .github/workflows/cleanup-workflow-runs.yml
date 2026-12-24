@@ -1,0 +1,36 @@
+name: Cleanup workflow runs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/cleanup-workflow-runs.yml
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    name: Delete all workflow runs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete historical runs and this cleanup run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t run_ids < <(gh run list --repo "$REPOSITORY" --limit 1000 --json databaseId --jq '.[].databaseId')
+          echo "Found ${#run_ids[@]} workflow runs."
+          for run_id in "${run_ids[@]}"; do
+            if [[ "$run_id" == "$CURRENT_RUN_ID" ]]; then
+              continue
+            fi
+            echo "Deleting workflow run ${run_id}"
+            gh api --repo "$REPOSITORY" --method DELETE "repos/${REPOSITORY}/actions/runs/${run_id}"
+          done
+          echo "Deleting the cleanup run ${CURRENT_RUN_ID} last."
+          gh api --repo "$REPOSITORY" --method DELETE "repos/${REPOSITORY}/actions/runs/${CURRENT_RUN_ID}"

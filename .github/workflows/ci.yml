@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - .github/workflows/cleanup-workflow-runs.yml
   pull_request:
 
 concurrency:
