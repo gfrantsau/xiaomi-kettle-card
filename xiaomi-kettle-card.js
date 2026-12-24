@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.13
+ * xiaomi-kettle-card v1.0.14
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -462,11 +462,13 @@ class XiaomiKettleCard extends HTMLElement {
           .seg-main .ico { height: 46%; }
         }
 
-        .view { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); pointer-events: none; z-index: 0;
-                 transition: clip-path .5s cubic-bezier(.22,.8,.2,1); }
-        .view.main { clip-path: inset(0); pointer-events: auto; z-index: 1; }
-        ha-card[data-screen="settings"] .view.main { clip-path: inset(0 0 0 100%); pointer-events: none; z-index: 0; }
-        ha-card[data-screen="settings"] .view.settings { clip-path: inset(0); pointer-events: auto; z-index: 1; }
+        .view { position: absolute; inset: 0; left: 100%; width: 100%; visibility: hidden;
+                transition: left .5s cubic-bezier(.22,.8,.2,1), visibility 0s linear .5s; }
+        .view.main { left: 0; }
+        ha-card:not([data-screen="settings"]) .view.main,
+        ha-card[data-screen="settings"] .view.settings { visibility: visible; transition: left .5s cubic-bezier(.22,.8,.2,1); }
+        ha-card[data-screen="settings"] .view.main { left: -100%; }
+        ha-card[data-screen="settings"] .view.settings { left: 0; }
 
         .iconbtn { touch-action: manipulation; position: relative; width: max(34px, 6.4cqw); height: max(34px, 6.4cqw); padding: 0; border: 0; border-radius: 50%;
                    display: grid; place-items: center; background: transparent; color: #fff; cursor: pointer;
@@ -1219,7 +1221,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.13";
+const CARD_VERSION = "1.0.14";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);

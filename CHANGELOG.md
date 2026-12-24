@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.14 - 2026-12-24
+
+- Replaced the clip-path screen transition with the directional horizontal positioning used by the earlier card behavior.
+- Main -> Settings now moves the main screen left while Settings enters from the right; the reverse direction is used when returning.
+- Kept the transition free of transform-based movement and added regression coverage for its positioning model.
+
 ## 1.0.13 - 2026-12-24
 
 - Restored the horizontal main/settings screen transition removed in v1.0.12.

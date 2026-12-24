@@ -312,11 +312,12 @@ test("iOS scroll refactor removes persistent compositing triggers", () => {
   assert.doesNotMatch(source, /opacity: \.85/);
 });
 
-test("screen switching restores the horizontal transition without transforms", () => {
-  assert.match(source, /\.view \{[\s\S]*?clip-path: inset\(0 0 0 100%\);[\s\S]*?pointer-events: none;/);
-  assert.match(source, /transition: clip-path \.5s cubic-bezier\(\.22,\.8,\.2,1\);/);
-  assert.match(source, /ha-card\[data-screen="settings"\] \.view\.main \{[^}]*clip-path: inset\(0 0 0 100%\);/);
-  assert.match(source, /ha-card\[data-screen="settings"\] \.view\.settings \{[^}]*clip-path: inset\(0\);/);
+test("screen switching uses directional horizontal positioning without transforms", () => {
+  assert.match(source, /\.view \{[\s\S]*?left: 100%;[\s\S]*?width: 100%;[\s\S]*?visibility: hidden;/);
+  assert.match(source, /transition: left \.5s cubic-bezier\(\.22,.8,.2,1\), visibility 0s linear \.5s;/);
+  assert.match(source, /ha-card\[data-screen="settings"\] \.view\.main \{[^}]*left: -100%;/);
+  assert.match(source, /ha-card\[data-screen="settings"\] \.view\.settings \{[^}]*left: 0;/);
+  assert.doesNotMatch(source, /clip-path:/);
   assert.doesNotMatch(source, /\.view[^}]*translateX/);
   assert.doesNotMatch(source, /will-change: transform/);
 });
