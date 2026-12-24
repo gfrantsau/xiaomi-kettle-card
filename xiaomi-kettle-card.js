@@ -365,7 +365,13 @@ class XiaomiKettleCard extends HTMLElement {
         ha-card {
           position: relative; container-type: inline-size; aspect-ratio: 866 / 519; overflow: visible;
           background: transparent; color: var(--primary-text-color, #fff);
-          border: 0; border-radius: 28px; box-shadow: none;
+          border: 0; border-radius: 0; box-shadow: none;
+          --ha-card-background: transparent;
+          --ha-card-border-width: 0px;
+          --ha-card-border-color: transparent;
+          --ha-card-border-radius: 0px;
+          --ha-card-box-shadow: none;
+          --ha-card-backdrop-filter: none;
           font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
           -webkit-font-smoothing: antialiased; user-select: none;
           --accent: #6b6e75; --accent2: #6b6e75; --glow: transparent;
