@@ -310,6 +310,7 @@ test("iOS scroll refactor removes persistent compositing triggers", () => {
   assert.doesNotMatch(source, /\btransform\s*:/);
   assert.doesNotMatch(source, /\btranslate\s*:/);
   assert.doesNotMatch(source, /opacity: \.85/);
+  assert.match(source, /\.views \{[^}]*overflow: clip;/);
 });
 
 test("screen switching uses directional horizontal positioning without transforms", () => {
