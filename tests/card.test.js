@@ -323,15 +323,19 @@ test("screen switching uses directional horizontal positioning without transform
   assert.doesNotMatch(source, /will-change: transform/);
 });
 
-test("picker stays inside the clipped card viewport and settings rows are fixed", () => {
+test("card content uses one clipped surface and picker is a sibling of the screen stage", () => {
+  const surfaceStart = source.indexOf('<div class="surface">');
   const viewsStart = source.indexOf('<div class="views">');
   const pickerStart = source.indexOf('<div class="picker" id="picker"');
   const cardEnd = source.indexOf('</ha-card>');
-  assert.ok(viewsStart >= 0);
+  assert.ok(surfaceStart >= 0);
+  assert.ok(viewsStart > surfaceStart);
   assert.ok(pickerStart > viewsStart);
   assert.ok(pickerStart < cardEnd);
-  assert.match(source, /\.srows \{[^}]*overflow: hidden;/);
-  assert.doesNotMatch(source, /\.srows \{[^}]*overflow-y: auto;/);
+  assert.match(source, /\.surface \{[^}]*overflow: hidden;[^}]*border-radius: inherit;/);
+  assert.doesNotMatch(source, /\.views \{[^}]*overflow:/);
+  assert.match(source, /\.srows \{[^}]*display: flex;[^}]*justify-content: center;/);
+  assert.doesNotMatch(source, /\.srows \{[^}]*overflow(?:-y)?:/);
   assert.doesNotMatch(source, /\.srows::-webkit-scrollbar/);
 });
 

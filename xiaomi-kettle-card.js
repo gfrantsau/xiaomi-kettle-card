@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.16
+ * xiaomi-kettle-card v1.0.17
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -462,7 +462,9 @@ class XiaomiKettleCard extends HTMLElement {
           .seg-main .ico { height: 46%; }
         }
 
-        .views { position: absolute; inset: 0; overflow: clip; border-radius: inherit; }
+        .surface { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+
+        .views { position: absolute; inset: 0; }
 
         .view { position: absolute; inset: 0; left: 100%; width: 100%; visibility: hidden;
                 transition: left .5s cubic-bezier(.22,.8,.2,1), visibility 0s linear .5s; }
@@ -488,8 +490,8 @@ class XiaomiKettleCard extends HTMLElement {
                   letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 
         /* settings rows */
-        .srows { position: absolute; left: 4.6%; right: 4.6%; top: 16%; bottom: 3%; overflow: hidden; display: flex; flex-direction: column;
-                 justify-content: safe center; }
+        .srows { position: absolute; left: 4.6%; right: 4.6%; top: 16%; bottom: 3%; display: flex; flex-direction: column;
+                 justify-content: center; }
         .srow { touch-action: manipulation; flex: 0 0 auto; width: 100%; min-height: max(44px, 11cqw); box-sizing: border-box;
                 display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 0 1cqw; margin: 0;
                 border: 0; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0; background: transparent;
@@ -551,7 +553,8 @@ class XiaomiKettleCard extends HTMLElement {
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
       </style>
       <ha-card class="${c.border === false ? "noborder" : ""}" data-screen="${this._screen || "main"}">
-      <div class="views">
+        <div class="surface">
+          <div class="views">
         <div class="view main" id="main">
           <div class="abs head">
             <div class="title"></div>
@@ -580,6 +583,7 @@ class XiaomiKettleCard extends HTMLElement {
           </div>
           <div class="srows">${rowsHtml}</div>
         </div>
+          </div>
         <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title" aria-hidden="true" inert>
           <div class="pk-title" id="pk-title"></div>
           <div class="pk-body">
@@ -591,6 +595,7 @@ class XiaomiKettleCard extends HTMLElement {
           </div>
         </div>
       </div>
+        </div>
       </ha-card>`;
 
     const root = this.shadowRoot;
@@ -1224,7 +1229,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.16";
+const CARD_VERSION = "1.0.17";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);
