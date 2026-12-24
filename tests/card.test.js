@@ -306,11 +306,13 @@ test("iOS scroll refactor removes persistent compositing triggers", () => {
   assert.doesNotMatch(source, /-webkit-backdrop-filter\s*:/);
   assert.doesNotMatch(source, /\bbackdrop-filter\s*:/);
   assert.doesNotMatch(source, /\bfilter\s*:/);
-  assert.doesNotMatch(source, /\bbox-shadow\s*:/);
+  assert.doesNotMatch(source, /\bbox-shadow\s*:\s*(?!none\b)/);
+  assert.match(source, /ha-card \{[^}]*box-shadow: none;/);
   assert.doesNotMatch(source, /\btransform\s*:/);
   assert.doesNotMatch(source, /\btranslate\s*:/);
   assert.doesNotMatch(source, /opacity: \.85/);
 });
+
 
 test("screen switching uses directional horizontal positioning without transforms", () => {
   assert.match(source, /\.view \{[\s\S]*?left: 100%;[\s\S]*?width: 100%;[\s\S]*?visibility: hidden;/);
@@ -322,7 +324,13 @@ test("screen switching uses directional horizontal positioning without transform
   assert.doesNotMatch(source, /will-change: transform/);
 });
 
-test("card content uses one framed viewport and picker is a sibling of the screen stage", () => {
+test("card chrome is a single overlay above a clipped content frame", () => {
+  assert.match(source, /\.frame \{[^}]*overflow: hidden;[^}]*border-radius: inherit;/);
+  assert.match(source, /ha-card::after \{[\s\S]*?border: 1px solid rgba\(255,255,255,\.14\);[\s\S]*?border-radius: inherit;[\s\S]*?pointer-events: none;[\s\S]*?z-index: 20;/);
+  assert.match(source, /ha-card\.noborder::after \{[^}]*border-color: transparent;/);
+  assert.doesNotMatch(source, /\.frame \{[^}]*border:/);
+  assert.doesNotMatch(source, /\.surface \{/);
+
   const frameStart = source.indexOf('<div class="frame">');
   const viewsStart = source.indexOf('<div class="views">');
   const pickerStart = source.indexOf('<div class="picker" id="picker"');
@@ -331,13 +339,11 @@ test("card content uses one framed viewport and picker is a sibling of the scree
   assert.ok(viewsStart > frameStart);
   assert.ok(pickerStart > viewsStart);
   assert.ok(pickerStart < cardEnd);
-  assert.match(source, /\.frame \{[^}]*overflow: hidden;[^}]*border: 1px solid[^}]*border-radius: 28px;/);
-  assert.match(source, /ha-card\.noborder \.frame \{[^}]*border-color: transparent;/);
-  assert.doesNotMatch(source, /\.surface \{/);
   assert.match(source, /\.srows \{[^}]*display: flex;[^}]*justify-content: center;/);
   assert.doesNotMatch(source, /\.srows \{[^}]*overflow(?:-y)?:/);
   assert.doesNotMatch(source, /\.srows::-webkit-scrollbar/);
 });
+
 
 test("main layout uses non-transform centering", () => {
   assert.match(source, /\.info \{[^}]*margin-left: -22%;/);

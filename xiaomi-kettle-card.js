@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.18
+ * xiaomi-kettle-card v1.0.19
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -365,6 +365,7 @@ class XiaomiKettleCard extends HTMLElement {
         ha-card {
           position: relative; container-type: inline-size; aspect-ratio: 866 / 519; overflow: visible;
           background: transparent; color: var(--primary-text-color, #fff);
+          border: 0; border-radius: 28px; box-shadow: none;
           font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
           -webkit-font-smoothing: antialiased; user-select: none;
           --accent: #6b6e75; --accent2: #6b6e75; --glow: transparent;
@@ -459,8 +460,13 @@ class XiaomiKettleCard extends HTMLElement {
           .seg-main .ico { height: 46%; }
         }
 
-        .frame { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 28px; }
-        ha-card.noborder .frame { border-color: transparent; }
+        .frame { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; border-radius: inherit; }
+        ha-card::after {
+          content: ""; position: absolute; inset: 0; box-sizing: border-box;
+          border: 1px solid rgba(255,255,255,.14); border-radius: inherit;
+          pointer-events: none; z-index: 20;
+        }
+        ha-card.noborder::after { border-color: transparent; }
 
         .views { position: absolute; inset: 0; }
 
@@ -1226,7 +1232,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.18";
+const CARD_VERSION = "1.0.19";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);
