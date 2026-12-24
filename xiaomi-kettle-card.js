@@ -466,7 +466,9 @@ class XiaomiKettleCard extends HTMLElement {
           .seg-main .ico { height: 46%; }
         }
 
-        .frame { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; border-radius: inherit; }
+        .frame { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
+                 border: 1px solid rgba(255,255,255,.14); border-radius: 28px; }
+        ha-card.noborder .frame { border-color: transparent; }
 
         .views { position: absolute; inset: 0; }
 
