@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.12 - 2026-12-24
+
+- Restored the card implementation to the v1.0.8 behavioral baseline before the rendering refactor.
+- Removed persistent CSS filters, backdrop filters, shadows, transforms, and translate positioning that can create expensive compositing work on iOS.
+- Removed the card-level overflow clipping surface and replaced the main/settings slide with an opacity-only transition that never moves content outside the card bounds.
+- Removed the action pill's internal clipping layer.
+- Removed the persistent dimming opacity from the kettle photo.
+- Added regression tests specifically guarding the iOS scroll-safe rendering structure.
+
 ## 1.0.11 - 2026-12-24
 
 - Restored Heat/Boil running-mode behavior to match v1.0.8.
