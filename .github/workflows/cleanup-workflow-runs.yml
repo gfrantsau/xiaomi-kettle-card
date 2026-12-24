@@ -9,14 +9,13 @@ on:
 
 permissions:
   actions: write
-  contents: write
 
 jobs:
   cleanup:
     name: Delete all workflow runs
     runs-on: ubuntu-latest
     steps:
-      - name: Remove temporary workflow changes and clear run history
+      - name: Delete all runs
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -25,36 +24,12 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/${REPOSITORY}"
-          get_workflow_id() {
-            gh api "${api}/actions/workflows" --paginate --jq ".workflows[] | select(.path == \".github/workflows/$1\") | .id" | head -n 1
-          }
-          ci_id="$(get_workflow_id ci.yml)"
-          release_id="$(get_workflow_id release.yml)"
-          cleanup_id="$(get_workflow_id cleanup-workflow-runs.yml)"
-          test -n "$ci_id" && test -n "$release_id" && test -n "$cleanup_id"
-          echo "Temporarily disabling CI, Release and this cleanup workflow."
-          gh api --method PUT "${api}/actions/workflows/${ci_id}/disable" --silent
-          gh api --method PUT "${api}/actions/workflows/${release_id}/disable" --silent
-          gh api --method PUT "${api}/actions/workflows/${cleanup_id}/disable" --silent
-          for path in .github/workflows/ci.yml .github/workflows/release.yml; do
-            file_api="${api}/contents/${path}"
-            file_sha="$(gh api "$file_api" --jq .sha)"
-            file_content="$(gh api "$file_api" --jq .content | base64 -d | sed '/^    paths-ignore:$/,+1d')"
-            encoded="$(printf '%s' "$file_content" | base64 -w0)"
-            gh api --method PUT "$file_api" -f message="chore: remove temporary cleanup path filter" -f sha="$file_sha" -f content="$encoded" --silent
-          done
-          cleanup_path="${api}/contents/.github/workflows/cleanup-workflow-runs.yml"
-          cleanup_sha="$(gh api "$cleanup_path" --jq .sha)"
-          gh api --method DELETE "$cleanup_path" -f message="chore: remove temporary workflow cleanup task" -f sha="$cleanup_sha" --silent
-          echo "Re-enabling regular CI and Release workflows."
-          gh api --method PUT "${api}/actions/workflows/${ci_id}/enable" --silent
-          gh api --method PUT "${api}/actions/workflows/${release_id}/enable" --silent
           mapfile -t run_ids < <(gh run list --repo "$REPOSITORY" --limit 1000 --json databaseId --jq '.[].databaseId')
-          echo "Deleting ${#run_ids[@]} workflow runs; current run ${CURRENT_RUN_ID} will be deleted last."
+          echo "Found ${#run_ids[@]} runs. Removing all except the current run first."
           for run_id in "${run_ids[@]}"; do
             if [[ "$run_id" == "$CURRENT_RUN_ID" ]]; then continue; fi
-            echo "Deleting workflow run ${run_id}"
+            echo "Deleting ${run_id}"
             gh api --method DELETE "${api}/actions/runs/${run_id}" --silent
           done
-          echo "Deleting the current cleanup run ${CURRENT_RUN_ID}."
+          echo "Deleting current run ${CURRENT_RUN_ID} last."
           gh api --method DELETE "${api}/actions/runs/${CURRENT_RUN_ID}" --silent
