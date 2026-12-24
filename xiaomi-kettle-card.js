@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.10
+ * xiaomi-kettle-card v1.0.11
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -386,7 +386,7 @@ class XiaomiKettleCard extends HTMLElement {
         ha-card[data-mode="off"] .photo { opacity: .85; }
 
         /* temperature info block (replaces the gauge) */
-        .info { left: 72.85%; top: 12%; bottom: 30%; width: 44%; translate: -50% 0; box-sizing: border-box;
+        .info { left: 72.85%; top: 12%; bottom: 30%; width: 44%; margin-left: -22%; box-sizing: border-box;
                 display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .9cqw; }
         .cap { font-size: max(11px, 2.4cqw); font-weight: 400; color: rgba(255,255,255,.6); line-height: 1.2; white-space: nowrap; }
         .val { position: relative; font-size: max(40px, 13cqw); font-weight: 500; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -396,12 +396,12 @@ class XiaomiKettleCard extends HTMLElement {
         .kwinfo { min-height: 1.2em; font-size: max(10px, 2.15cqw); font-weight: 500; color: #4cd97b; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
         /* Single Heat / Boil action pill under the temperature */
-        .actions { position: absolute; left: 72.85%; top: 72.6%; translate: -50% 0; height: 18.9%; width: var(--action-width, 44%); display: flex; }
+        .actions { position: absolute; left: 72.85%; top: 72.6%; margin-left: calc(var(--action-width, 44%) / -2); height: 18.9%; width: var(--action-width, 44%); display: flex; }
         .actionbar {
           position: relative; flex: 1 1 0; min-width: 0;
           display: flex; align-items: stretch; overflow: hidden;
           border: 1.5px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.1);
-          transition: background .3s, border-color .3s, box-shadow .3s, transform .15s, opacity .3s;
+          transition: background .3s, border-color .3s, box-shadow .3s, opacity .3s;
           --gc: #ffbe3d; --gcs: rgba(255,190,61,.55); --gct: rgba(255,190,61,.14);
         }
         /* Action accent: red for Heat / Boil, blue for Cooling down / Keeping warm. */
@@ -485,7 +485,7 @@ class XiaomiKettleCard extends HTMLElement {
 
         .shead { position: absolute; left: 3.2%; right: 3.2%; top: 3.4%; height: max(34px, 6.4cqw);
                  display: flex; align-items: center; justify-content: space-between; gap: 1.5cqw; }
-        .stitle { position: absolute; left: 50%; transform: translateX(-50%); font-size: max(14px, 3.3cqw); font-weight: 600;
+        .stitle { position: absolute; left: 3.2%; right: 3.2%; text-align: center; font-size: max(14px, 3.3cqw); font-weight: 600;
                   letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 
         /* settings rows */
@@ -738,8 +738,9 @@ class XiaomiKettleCard extends HTMLElement {
     if (!r.active) return null;
     const p = this._pending;
     if (p?.target === "on" && p.mode) return p.mode;
+    if (r.boiling) return "boil";
     if (this._lastStartedMode) return this._lastStartedMode;
-    return this._selectedActionMode();
+    return r.heating ? "heat" : null;
   }
 
   _selectedActionMode() {
