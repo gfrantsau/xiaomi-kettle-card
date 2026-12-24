@@ -322,17 +322,18 @@ test("screen switching uses directional horizontal positioning without transform
   assert.doesNotMatch(source, /will-change: transform/);
 });
 
-test("card content uses one clipped surface and picker is a sibling of the screen stage", () => {
-  const surfaceStart = source.indexOf('<div class="surface">');
+test("card content uses one framed viewport and picker is a sibling of the screen stage", () => {
+  const frameStart = source.indexOf('<div class="frame">');
   const viewsStart = source.indexOf('<div class="views">');
   const pickerStart = source.indexOf('<div class="picker" id="picker"');
   const cardEnd = source.indexOf('</ha-card>');
-  assert.ok(surfaceStart >= 0);
-  assert.ok(viewsStart > surfaceStart);
+  assert.ok(frameStart >= 0);
+  assert.ok(viewsStart > frameStart);
   assert.ok(pickerStart > viewsStart);
   assert.ok(pickerStart < cardEnd);
-  assert.match(source, /\.surface \{[^}]*border-radius: inherit;[^}]*overflow: hidden;/);
-  assert.doesNotMatch(source, /\.views \{[^}]*overflow:/);
+  assert.match(source, /\.frame \{[^}]*overflow: hidden;[^}]*border: 1px solid[^}]*border-radius: 28px;/);
+  assert.match(source, /ha-card\.noborder \.frame \{[^}]*border-color: transparent;/);
+  assert.doesNotMatch(source, /\.surface \{/);
   assert.match(source, /\.srows \{[^}]*display: flex;[^}]*justify-content: center;/);
   assert.doesNotMatch(source, /\.srows \{[^}]*overflow(?:-y)?:/);
   assert.doesNotMatch(source, /\.srows::-webkit-scrollbar/);
