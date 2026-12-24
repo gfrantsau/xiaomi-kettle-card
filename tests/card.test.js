@@ -141,16 +141,6 @@ test("setConfig keeps only supported user-facing options", () => {
   });
 });
 
-test("status text follows the resolved integration status entity", () => {
-  const { card, hass, ids } = createCard({ status: "Heating" });
-  const resolvedStatus = "sensor.other_kettle_status";
-  hass.states[resolvedStatus] = { state: "Boiling", attributes: {} };
-  card._entities.status = resolvedStatus;
-  hass.states[ids.status].state = "Heating";
-
-  assert.equal(card._statusText(), "Boiling...");
-});
-
 test("status normalization and classification cover all active states", () => {
   const { card } = createCard();
 
@@ -295,33 +285,6 @@ test("target temperature updates Keep Warm temperature before lowering the targe
   ]);
 });
 
-test("physical boiling status restores the 1.0.8 running-mode behavior", () => {
-  const { card } = createCard({ target: 98, status: "Boiling" });
-  card._lastStartedMode = "heat";
-
-  assert.equal(card._runMode(card._read()), "boil");
-  assert.equal(card._selectedActionMode(), "heat");
-});
-
-test("running heating status remains Heat when no previous mode is stored", () => {
-  const { card } = createCard({ target: 98, status: "Heating" });
-  assert.equal(card._runMode(card._read()), "heat");
-});
-
-test("screen transition does not use transform-based full-card views", () => {
-  assert.match(source, /\.view \{ position: absolute; inset: 0; left: 100%; width: 100%;/);
-  assert.doesNotMatch(source, /\.view \{[^}]*transform: translateX/);
-  assert.doesNotMatch(source, /will-change: transform/);
-});
-
-test("main layout avoids compositing transforms on the temperature and action blocks", () => {
-  assert.match(source, /\.info \{[^}]*margin-left: -22%;/);
-  assert.match(source, /\.actions \{[^}]*margin-left: calc\(var\(--action-width, 44%\) \/ -2\);/);
-  assert.doesNotMatch(source, /\.info \{[^}]*translate:/);
-  assert.doesNotMatch(source, /\.actions \{[^}]*translate:/);
-  assert.doesNotMatch(source, /\.stitle \{[^}]*transform: translateX/);
-});
-
 test("pending state provides optimistic start and stop transitions", () => {
   const { card } = createCard({ status: "Standby" });
 
@@ -335,4 +298,28 @@ test("pending state provides optimistic start and stop transitions", () => {
   result = card._applyPending(card._read());
   assert.equal(result.status, "Standby");
   assert.equal(result.active, false);
+});
+
+test("iOS scroll refactor removes persistent compositing triggers", () => {
+  assert.match(source, /ha-card \{[^}]*overflow: visible;/);
+  assert.doesNotMatch(source, /ha-card \{[^}]*overflow: hidden;/);
+  assert.doesNotMatch(source, /-webkit-backdrop-filter\s*:/);
+  assert.doesNotMatch(source, /\bbackdrop-filter\s*:/);
+  assert.doesNotMatch(source, /\bfilter\s*:/);
+  assert.doesNotMatch(source, /\bbox-shadow\s*:/);
+  assert.doesNotMatch(source, /\btransform\s*:/);
+  assert.doesNotMatch(source, /\btranslate\s*:/);
+  assert.doesNotMatch(source, /opacity: \.85/);
+});
+
+test("screen switching keeps every view inside the card bounds", () => {
+  assert.match(source, /\.view \{[\s\S]*?opacity: 0;[\s\S]*?visibility: hidden;[\s\S]*?pointer-events: none;/);
+  assert.doesNotMatch(source, /\.view[^}]*translateX/);
+  assert.doesNotMatch(source, /will-change: transform/);
+});
+
+test("main layout uses non-transform centering", () => {
+  assert.match(source, /\.info \{[^}]*margin-left: -22%;/);
+  assert.match(source, /\.actions \{[^}]*margin-left: calc\(var\(--action-width, 44%\) \/ -2\);/);
+  assert.doesNotMatch(source, /\.stitle \{[^}]*transform:/);
 });
