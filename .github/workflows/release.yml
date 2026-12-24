@@ -6,6 +6,7 @@ on:
       - main
     paths-ignore:
       - .github/workflows/cleanup-workflow-runs.yml
+      - .github/workflows/cleanup-action-history.yml
 
 permissions:
   contents: write

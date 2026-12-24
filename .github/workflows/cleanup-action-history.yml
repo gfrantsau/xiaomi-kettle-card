@@ -1,0 +1,40 @@
+name: Cleanup Actions history
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/cleanup-action-history.yml
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    name: Delete all workflow runs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete historical runs and restore standard workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/${REPOSITORY}"
+          mapfile -t run_ids < <(gh run list --repo "$REPOSITORY" --limit 1000 --json databaseId --jq '.[].databaseId')
+          echo "Found ${#run_ids[@]} runs. Deleting all except this cleanup run."
+          for run_id in "${run_ids[@]}"; do
+            if [[ "$run_id" == "$CURRENT_RUN_ID" ]]; then continue; fi
+            echo "Deleting ${run_id}"
+            gh api --method DELETE "${api}/actions/runs/${run_id}" --silent
+          done
+          ci_id="$(gh api "${api}/actions/workflows/ci.yml" --jq .id)"
+          release_id="$(gh api "${api}/actions/workflows/release.yml" --jq .id)"
+          echo "Re-enabling CI (${ci_id}) and Release (${release_id})."
+          gh api --method PUT "${api}/actions/workflows/${ci_id}/enable" --silent
+          gh api --method PUT "${api}/actions/workflows/${release_id}/enable" --silent
+          echo "Deleting the current cleanup run ${CURRENT_RUN_ID} last."
+          gh api --method DELETE "${api}/actions/runs/${CURRENT_RUN_ID}" --silent
