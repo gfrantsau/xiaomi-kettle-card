@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.14
+ * xiaomi-kettle-card v1.0.15
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -462,6 +462,8 @@ class XiaomiKettleCard extends HTMLElement {
           .seg-main .ico { height: 46%; }
         }
 
+        .views { position: absolute; inset: 0; overflow: clip; }
+
         .view { position: absolute; inset: 0; left: 100%; width: 100%; visibility: hidden;
                 transition: left .5s cubic-bezier(.22,.8,.2,1), visibility 0s linear .5s; }
         .view.main { left: 0; }
@@ -550,6 +552,7 @@ class XiaomiKettleCard extends HTMLElement {
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
       </style>
       <ha-card class="${c.border === false ? "noborder" : ""}" data-screen="${this._screen || "main"}">
+      <div class="views">
         <div class="view main" id="main">
           <div class="abs head">
             <div class="title"></div>
@@ -578,6 +581,8 @@ class XiaomiKettleCard extends HTMLElement {
           </div>
           <div class="srows">${rowsHtml}</div>
         </div>
+              </div>
+
         <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title" aria-hidden="true" inert>
           <div class="pk-title" id="pk-title"></div>
           <div class="pk-body">
