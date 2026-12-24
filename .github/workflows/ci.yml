@@ -1,4 +1,5 @@
 name: CI
+# Re-register workflow after Actions history maintenance.
 
 on:
   push:
