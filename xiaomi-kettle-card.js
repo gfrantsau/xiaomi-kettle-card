@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.12
+ * xiaomi-kettle-card v1.0.13
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -462,11 +462,11 @@ class XiaomiKettleCard extends HTMLElement {
           .seg-main .ico { height: 46%; }
         }
 
-        .view { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; z-index: 0;
-                 transition: opacity .22s ease, visibility 0s linear .22s; }
-        .view.main { opacity: 1; visibility: visible; pointer-events: auto; z-index: 1; transition: opacity .22s ease; }
-        ha-card[data-screen="settings"] .view.main { opacity: 0; visibility: hidden; pointer-events: none; z-index: 0; }
-        ha-card[data-screen="settings"] .view.settings { opacity: 1; visibility: visible; pointer-events: auto; z-index: 1; transition: opacity .22s ease; }
+        .view { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); pointer-events: none; z-index: 0;
+                 transition: clip-path .5s cubic-bezier(.22,.8,.2,1); }
+        .view.main { clip-path: inset(0); pointer-events: auto; z-index: 1; }
+        ha-card[data-screen="settings"] .view.main { clip-path: inset(0 0 0 100%); pointer-events: none; z-index: 0; }
+        ha-card[data-screen="settings"] .view.settings { clip-path: inset(0); pointer-events: auto; z-index: 1; }
 
         .iconbtn { touch-action: manipulation; position: relative; width: max(34px, 6.4cqw); height: max(34px, 6.4cqw); padding: 0; border: 0; border-radius: 50%;
                    display: grid; place-items: center; background: transparent; color: #fff; cursor: pointer;
@@ -1219,7 +1219,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.12";
+const CARD_VERSION = "1.0.13";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);

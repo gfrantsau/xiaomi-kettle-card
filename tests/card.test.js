@@ -312,8 +312,11 @@ test("iOS scroll refactor removes persistent compositing triggers", () => {
   assert.doesNotMatch(source, /opacity: \.85/);
 });
 
-test("screen switching keeps every view inside the card bounds", () => {
-  assert.match(source, /\.view \{[\s\S]*?opacity: 0;[\s\S]*?visibility: hidden;[\s\S]*?pointer-events: none;/);
+test("screen switching restores the horizontal transition without transforms", () => {
+  assert.match(source, /\.view \{[\s\S]*?clip-path: inset\(0 0 0 100%\);[\s\S]*?pointer-events: none;/);
+  assert.match(source, /transition: clip-path \.5s cubic-bezier\(\.22,\.8,\.2,1\);/);
+  assert.match(source, /ha-card\[data-screen="settings"\] \\.view\.main \{[^}]*clip-path: inset\(0 0 0 100%\);/);
+  assert.match(source, /ha-card\[data-screen="settings"\] \\.view\.settings \{[^}]*clip-path: inset\(0\);/);
   assert.doesNotMatch(source, /\.view[^}]*translateX/);
   assert.doesNotMatch(source, /will-change: transform/);
 });

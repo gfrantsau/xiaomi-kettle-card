@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.13 - 2026-12-24
+
+- Restored the horizontal main/settings screen transition removed in v1.0.12.
+- Replaced the old transform-based screen movement with a clip-path transition, preserving the left/right visual direction without moving the card layers with transform.
+- Added regression coverage for the restored transition structure.
+
 ## 1.0.12 - 2026-12-24
 
 - Restored the card implementation to the v1.0.8 behavioral baseline before the rendering refactor.
