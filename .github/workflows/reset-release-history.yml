@@ -1,0 +1,36 @@
+name: Reset release history
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/reset-release-history.yml
+
+permissions:
+  contents: write
+
+jobs:
+  delete-superseded-releases:
+    name: Delete releases after v1.0.8
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete releases and matching tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for patch in $(seq 9 23); do
+            tag="v1.0.${patch}"
+            if gh release view "$tag" --repo "$REPOSITORY" >/dev/null 2>&1; then
+              echo "Deleting release and tag ${tag}"
+              gh release delete "$tag" --repo "$REPOSITORY" --yes --cleanup-tag
+            else
+              echo "Release ${tag} not found; checking for a leftover tag"
+              if gh api "repos/${REPOSITORY}/git/ref/tags/${tag}" >/dev/null 2>&1; then
+                gh api --method DELETE "repos/${REPOSITORY}/git/refs/tags/${tag}"
+              fi
+            fi
+          done
