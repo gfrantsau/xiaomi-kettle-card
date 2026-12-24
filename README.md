@@ -4,7 +4,7 @@ A dependency-free Lovelace card for the [Xiaomi Smart Kettle 2 Pro](https://gith
 
 ![HACS](https://img.shields.io/badge/HACS-Dashboard-41BDF5.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.8-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.9-blue.svg)
 
 ![Xiaomi Smart Kettle 2 Pro Card](docs/screenshot.png)
 
@@ -141,9 +141,9 @@ Please test state transitions in Home Assistant when changing kettle behavior, s
 
 Releases are created automatically from `main` when the version in `package.json` does not already have a GitHub Release.
 
-To publish a new release, bump `package.json` to the new semantic version, update the card version, and push to `main`. GitHub Actions verifies the code and tests, then creates the matching tag and GitHub Release automatically.
+To publish a new release, bump `package.json` to the new semantic version, update the card version, and push to `main`. GitHub Actions verifies the code and tests, then creates the matching tag and GitHub Release automatically. When a matching `RELEASE_NOTES_vX.Y.Z.md` file exists, that file is used as the release body.
 
-Release notes for `1.0.8` are in [`RELEASE_NOTES_v1.0.8.md`](RELEASE_NOTES_v1.0.8.md).
+Release notes for `1.0.9` are in [`RELEASE_NOTES_v1.0.9.md`](RELEASE_NOTES_v1.0.9.md).
 
 ## License
 

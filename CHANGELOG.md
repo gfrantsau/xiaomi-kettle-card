@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.9 - 2026-12-24
+
+- Fixed the status text shown below the water temperature so it now uses the status from the kettle entity resolved for the selected card instead of a hardcoded status sensor.
+- Removed the hardcoded `STATUS_SENSOR` dependency and the separate status-text helper.
+- Added an explicit rendering boundary to `ha-card` with `isolation: isolate` and `contain: paint`.
+- Removed the action bar backdrop blur.
+- Restored visibility gating for the sliding main/settings views so the inactive view remains hidden during the transition.
+
 ## 1.0.8 - 2026-12-22
 
 - Completed the removal of the four legacy non-Home-Assistant settings documented for the previous release.
