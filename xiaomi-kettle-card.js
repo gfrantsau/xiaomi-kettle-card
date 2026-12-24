@@ -1,5 +1,5 @@
 /*
- * xiaomi-kettle-card v1.0.9
+ * xiaomi-kettle-card v1.0.10
  * Home Assistant Lovelace card for the Xiaomi Smart Kettle 2 Pro (glass style, no dependencies).
  * Works with the "xiaomi-smart-kettle-ha" integration (buttons Boil / Heat / Stop, water-heater and number entities).
  *
@@ -116,6 +116,7 @@ class XiaomiKettleCard extends HTMLElement {
     this._keepWarmCycleSeen = false;
     this._manualStopPending = false;
     this._autoDisableKeepWarmPending = false;
+    this._swipeSuppressUntil = 0;
   }
 
   setConfig(config) {
@@ -134,6 +135,7 @@ class XiaomiKettleCard extends HTMLElement {
     this._keepWarmCycleSeen = false;
     this._manualStopPending = false;
     this._autoDisableKeepWarmPending = false;
+    this._swipeSuppressUntil = 0;
     if (this._hass) this.hass = this._hass;
   }
 
@@ -472,7 +474,7 @@ class XiaomiKettleCard extends HTMLElement {
         .frame { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
                  border: var(--card-frame-border-width) solid rgba(255,255,255,.14); border-radius: var(--card-frame-radius); }
 
-        .views { position: absolute; inset: 0; }
+        .views { position: absolute; inset: 0; touch-action: pan-y; }
 
         .view { position: absolute; inset: 0; left: 100%; width: 100%; visibility: hidden;
                 transition: left .5s cubic-bezier(.22,.8,.2,1), visibility 0s linear .5s; }
@@ -628,6 +630,7 @@ class XiaomiKettleCard extends HTMLElement {
       }
     });
     this._picker = null;
+    this._initSwipe();
     this._initPicker();
 
     const cap = root.querySelector(".cap");
@@ -939,6 +942,68 @@ class XiaomiKettleCard extends HTMLElement {
     });
   }
 
+  _initSwipe() {
+    const root = this.shadowRoot;
+    const views = root?.querySelector(".views");
+    if (!views) return;
+
+    let gesture = null;
+
+    root.addEventListener("click", (e) => {
+      if (this._swipeSuppressUntil <= Date.now()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this._swipeSuppressUntil = 0;
+    }, true);
+
+    const reset = () => { gesture = null; };
+
+    views.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" || !e.isPrimary || e.button !== 0 || this._picker) return;
+      gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, horizontal: false };
+    });
+
+    views.addEventListener("pointermove", (e) => {
+      if (!gesture || e.pointerId !== gesture.id) return;
+      const dx = e.clientX - gesture.x;
+      const dy = e.clientY - gesture.y;
+      const ax = Math.abs(dx);
+      const ay = Math.abs(dy);
+
+      if (!gesture.horizontal) {
+        if (ay > 12 && ay > ax) {
+          reset();
+          return;
+        }
+        if (ax < 12 || ax <= ay * 1.2) return;
+        gesture.horizontal = true;
+      }
+
+      e.preventDefault();
+    });
+
+    views.addEventListener("pointerup", (e) => {
+      if (!gesture || e.pointerId !== gesture.id) return;
+      const dx = e.clientX - gesture.x;
+      const dy = e.clientY - gesture.y;
+      const horizontal = gesture.horizontal;
+      reset();
+
+      if (!horizontal || Math.abs(dx) < 55 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+
+      const screen = this._screen || "main";
+      if (screen === "main" && dx < 0) {
+        this._swipeSuppressUntil = Date.now() + 500;
+        this._setScreen("settings");
+      } else if (screen === "settings" && dx > 0) {
+        this._swipeSuppressUntil = Date.now() + 500;
+        this._setScreen("main");
+      }
+    });
+
+    views.addEventListener("pointercancel", reset);
+    views.addEventListener("lostpointercapture", reset);
+  }
   _setting(key) { return SETTINGS_BY_KEY[key]; }
 
   _callService(domain, service, entityId, data = {}) {
@@ -1237,7 +1302,7 @@ class XiaomiKettleCardEditor extends HTMLElement {
   }
 }
 
-const CARD_VERSION = "1.0.9";
+const CARD_VERSION = "1.0.10";
 console.info(`%c XIAOMI-KETTLE-CARD %c ${CARD_VERSION} `, "color:#fff;background:#f6a23a;font-weight:700", "color:#f6a23a;background:#222");
 
 customElements.define("xiaomi-kettle-card", XiaomiKettleCard);

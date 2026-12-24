@@ -1,14 +1,12 @@
-# Xiaomi Kettle Card v1.0.9
+# Xiaomi Kettle Card v1.0.10
 
 ## Summary
 
-This release consolidates the rendering and interaction fixes developed after v1.0.8. It keeps the current card implementation and makes the tested UI fixes available under the next patch version.
+Added touch swipe navigation between the Main and Settings screens.
 
 ## Changes
 
-- Restored the directional horizontal Main/Settings transition using horizontal positioning without transform-based screen movement.
-- Improved iOS scroll stability by removing persistent compositing triggers and keeping `ha-card` itself free of overflow clipping.
-- Made the custom card frame the single owner of the visible border, clipping, and rounded corners while disabling Home Assistant's built-in card chrome.
-- Matched the temperature picker corner radius to the card frame and the configured border width; `border: true` retains the visible 1px frame, while `border: false` removes it.
-- Made Settings content fixed and non-scrollable.
-- Added regression tests for the screen transition, card/picker geometry, border configuration, and fixed Settings layout.
+- Swipe left on the Main screen to open Settings.
+- Swipe right on the Settings screen to return to Main.
+- Vertical gestures and ordinary taps remain unaffected.
+- The existing horizontal `left`-based screen transition is preserved; no transform-based animation is introduced.

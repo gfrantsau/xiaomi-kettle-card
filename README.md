@@ -4,7 +4,7 @@ A dependency-free Lovelace card for the [Xiaomi Smart Kettle 2 Pro](https://gith
 
 ![HACS](https://img.shields.io/badge/HACS-Dashboard-41BDF5.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.9-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.10-blue.svg)
 
 ![Xiaomi Smart Kettle 2 Pro Card](docs/screenshot.png)
 
@@ -33,6 +33,7 @@ A dependency-free Lovelace card for the [Xiaomi Smart Kettle 2 Pro](https://gith
   - Keep warm temperature
   - Keep warm time
 - Legacy `*_entity` card options are ignored.
+- Swipe left/right between the Main and Settings screens.
 - No external JavaScript dependencies.
 
 ## Requirements

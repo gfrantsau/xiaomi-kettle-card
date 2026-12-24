@@ -314,8 +314,19 @@ test("iOS scroll refactor removes persistent compositing triggers", () => {
 });
 
 
-test("screen switching uses directional horizontal positioning without transforms", () => {
-  assert.match(source, /\.view \{[\s\S]*?left: 100%;[\s\S]*?width: 100%;[\s\S]*?visibility: hidden;/);
+test("swipe navigation uses intentional horizontal touch gestures", () => {
+  assert.match(source, /\.views \{[^}]*touch-action: pan-y;/);
+  assert.match(source, /_initSwipe\(\)/);
+  assert.match(source, /views\.addEventListener\("pointerdown"/);
+  assert.match(source, /views\.addEventListener\("pointermove"/);
+  assert.match(source, /views\.addEventListener\("pointerup"/);
+  assert.match(source, /Math\.abs\(dx\) < 55/);
+  assert.match(source, /screen === "main" && dx < 0/);
+  assert.match(source, /screen === "settings" && dx > 0/);
+  assert.match(source, /this\._swipeSuppressUntil = Date\.now\(\) \+ 500/);
+});
+
+test("screen switching uses directional horizontal positioning without transforms", () => {  assert.match(source, /\.view \{[\s\S]*?left: 100%;[\s\S]*?width: 100%;[\s\S]*?visibility: hidden;/);
   assert.match(source, /transition: left \.5s cubic-bezier\(\.22,.8,.2,1\), visibility 0s linear \.5s;/);
   assert.match(source, /ha-card\[data-screen="settings"\] \.view\.main \{[^}]*left: -100%;/);
   assert.match(source, /ha-card\[data-screen="settings"\] \.view\.settings \{[^}]*left: 0;/);
