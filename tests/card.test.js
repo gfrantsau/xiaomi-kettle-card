@@ -295,18 +295,31 @@ test("target temperature updates Keep Warm temperature before lowering the targe
   ]);
 });
 
-test("physical boiling status does not change Heat/Boil action mode", () => {
+test("physical boiling status restores the 1.0.8 running-mode behavior", () => {
   const { card } = createCard({ target: 98, status: "Boiling" });
   card._lastStartedMode = "heat";
 
-  assert.equal(card._runMode(card._read()), "heat");
+  assert.equal(card._runMode(card._read()), "boil");
   assert.equal(card._selectedActionMode(), "heat");
+});
+
+test("running heating status remains Heat when no previous mode is stored", () => {
+  const { card } = createCard({ target: 98, status: "Heating" });
+  assert.equal(card._runMode(card._read()), "heat");
 });
 
 test("screen transition does not use transform-based full-card views", () => {
   assert.match(source, /\.view \{ position: absolute; inset: 0; left: 100%; width: 100%;/);
   assert.doesNotMatch(source, /\.view \{[^}]*transform: translateX/);
   assert.doesNotMatch(source, /will-change: transform/);
+});
+
+test("main layout avoids compositing transforms on the temperature and action blocks", () => {
+  assert.match(source, /\.info \{[^}]*margin-left: -22%;/);
+  assert.match(source, /\.actions \{[^}]*margin-left: calc\(var\(--action-width, 44%\) \/ -2\);/);
+  assert.doesNotMatch(source, /\.info \{[^}]*translate:/);
+  assert.doesNotMatch(source, /\.actions \{[^}]*translate:/);
+  assert.doesNotMatch(source, /\.stitle \{[^}]*transform: translateX/);
 });
 
 test("pending state provides optimistic start and stop transitions", () => {
