@@ -320,10 +320,10 @@ test("swipe navigation uses intentional horizontal touch gestures", () => {
   assert.match(source, /views\.addEventListener\("pointerdown"/);
   assert.match(source, /views\.addEventListener\("pointermove"/);
   assert.match(source, /views\.addEventListener\("pointerup"/);
-  assert.match(source, /Math\.abs\(dx\) < 55/);
+  assert.match(source, /const SWIPE_MIN_DISTANCE = 55;/);\n  assert.match(source, /Math\.abs\(dx\) < SWIPE_MIN_DISTANCE/);
   assert.match(source, /screen === "main" && dx < 0/);
   assert.match(source, /screen === "settings" && dx > 0/);
-  assert.match(source, /this\._swipeSuppressUntil = Date\.now\(\) \+ 500/);
+  assert.match(source, /const SWIPE_SUPPRESS_MS = 500;/);\n  assert.match(source, /this\._swipeSuppressUntil = Date\.now\(\) \+ SWIPE_SUPPRESS_MS/);
 });
 
 test("screen switching uses directional horizontal positioning without transforms", () => {
