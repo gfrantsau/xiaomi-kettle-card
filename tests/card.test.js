@@ -45,7 +45,19 @@ const sandbox = {
   cancelAnimationFrame() {},
 };
 
-vm.runInNewContext(source, sandbox, { filename: "xiaomi-kettle-card.js" });
+const testSource = `${source}
+globalThis.__testExports = {
+  normalizeStatus,
+  clampStep,
+  formatHours,
+  formatRemaining,
+  getTimeUnitFactor,
+  getStateMinutes,
+};
+`;
+vm.runInNewContext(testSource, sandbox, { filename: "xiaomi-kettle-card.js" });
+
+const helpers = sandbox.__testExports;
 
 const Card = customElementsRegistry.get("xiaomi-kettle-card");
 assert.ok(Card, "card custom element is registered");
@@ -151,8 +163,8 @@ test("setConfig keeps only supported user-facing options", () => {
 test("status normalization and classification cover all active states", () => {
   const { card } = createCard();
 
-  assert.equal(card._normalizeStatus("Cooling_Down"), "cooling down");
-  assert.equal(card._normalizeStatus("Boiling"), "boiling");
+  assert.equal(helpers.normalizeStatus("Cooling_Down"), "cooling down");
+  assert.equal(helpers.normalizeStatus("Boiling"), "boiling");
 
   for (const [state, expected] of [
     ["Standby", "standby"],
@@ -170,17 +182,17 @@ test("status normalization and classification cover all active states", () => {
 test("temperature and time helpers clamp and normalize values", () => {
   const { card } = createCard();
 
-  assert.equal(card._clampStep(39, 40, 99, 1), 40);
-  assert.equal(card._clampStep(98.6, 40, 99, 1), 99);
-  assert.equal(card._clampStep(120, 40, 99, 1), 99);
-  assert.equal(card._fmtHours(2.5), "02:30");
-  assert.equal(card._fmtRemaining(45), "00:45 left");
+  assert.equal(helpers.clampStep(39, 40, 99, 1), 40);
+  assert.equal(helpers.clampStep(98.6, 40, 99, 1), 99);
+  assert.equal(helpers.clampStep(120, 40, 99, 1), 99);
+  assert.equal(helpers.formatHours(2.5), "02:30");
+  assert.equal(helpers.formatRemaining(45), "00:45 left");
 
-  assert.equal(card._timeFactor({ attributes: { unit_of_measurement: "h" } }), 1);
-  assert.equal(card._timeFactor({ attributes: { unit_of_measurement: "min" } }), 60);
-  assert.equal(card._timeFactor({ attributes: { unit_of_measurement: "s" } }), 3600);
-  assert.equal(card._stateMinutes({ state: "1.5", attributes: { unit_of_measurement: "h" } }), 90);
-  assert.equal(card._stateMinutes({ state: "120", attributes: { unit_of_measurement: "s" } }), 2);
+  assert.equal(helpers.getTimeUnitFactor({ attributes: { unit_of_measurement: "h" } }), 1);
+  assert.equal(helpers.getTimeUnitFactor({ attributes: { unit_of_measurement: "min" } }), 60);
+  assert.equal(helpers.getTimeUnitFactor({ attributes: { unit_of_measurement: "s" } }), 3600);
+  assert.equal(helpers.getStateMinutes({ state: "1.5", attributes: { unit_of_measurement: "h" } }), 90);
+  assert.equal(helpers.getStateMinutes({ state: "120", attributes: { unit_of_measurement: "s" } }), 2);
 });
 
 test("entity discovery resolves the kettle and its related entities", () => {
