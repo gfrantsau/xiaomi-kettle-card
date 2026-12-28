@@ -9,7 +9,10 @@ const customElementsRegistry = new Map();
 
 class FakeHTMLElement {
   attachShadow() {
-    this.shadowRoot = {};
+    this.shadowRoot = {
+      addEventListener() {},
+      removeEventListener() {},
+    };
     return this.shadowRoot;
   }
 }
@@ -36,6 +39,10 @@ const sandbox = {
   clearTimeout,
   setInterval,
   clearInterval,
+  requestAnimationFrame() {
+    return 1;
+  },
+  cancelAnimationFrame() {},
 };
 
 vm.runInNewContext(source, sandbox, { filename: "xiaomi-kettle-card.js" });
