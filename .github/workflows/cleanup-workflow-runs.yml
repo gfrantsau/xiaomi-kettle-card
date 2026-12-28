@@ -23,13 +23,13 @@ jobs:
           keep_current="v1.1.1"
           keep_previous="v1.0.10"
 
-          gh release list --limit 1000 --json tagName --jq '.[].tagName' |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' |
           while read -r tag; do
             [ -z "$tag" ] && continue
             if [ "$tag" = "$keep_current" ] || [ "$tag" = "$keep_previous" ]; then
               continue
             fi
-            gh release delete "$tag" --yes
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes
           done
 
       - name: Remove old workflow runs
@@ -46,17 +46,3 @@ jobs:
             fi
             gh api --method DELETE "/repos/$GITHUB_REPOSITORY/actions/runs/$run_id" || true
           done
-
-      - name: Remove this temporary workflow
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          file_sha="$(gh api "/repos/$GITHUB_REPOSITORY/contents/.github/workflows/cleanup-workflow-runs.yml" --jq '.sha')"
-          gh api --method DELETE             "/repos/$GITHUB_REPOSITORY/contents/.github/workflows/cleanup-workflow-runs.yml"             -f message="chore: remove temporary cleanup workflow"             -f sha="$file_sha"             -f branch=main
-
-      - name: Remove this workflow run
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api --method DELETE "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true
